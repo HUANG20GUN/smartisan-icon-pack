@@ -10,6 +10,11 @@
 - **铃声**：43 首 Smartisan OS 原厂音效（来电 / 通知 / 闹钟）
 - **字体**：内置 HarmonyOS Sans SC、阿里巴巴普惠体 3.0 两款，可在「我的 → 界面字体」切换
 
+## 下载安装包
+
+不用编译，直接到 [Releases](https://github.com/HUANG20GUN/smartisan-icon-t/releases) 下载最新 APK，
+允许安装未知来源后覆盖安装即可（同签名，数据不丢）。
+
 ## 构建（无 Gradle / Android Studio）
 
 本机环境：JDK 11、Android SDK 33、build-tools 34/35。
