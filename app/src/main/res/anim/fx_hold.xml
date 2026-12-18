@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 退到后面的页面保持不动、保持不透明，避免两页同时变淡时中间发暗 -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="220"
+    android:fromXDelta="0"
+    android:toXDelta="0" />

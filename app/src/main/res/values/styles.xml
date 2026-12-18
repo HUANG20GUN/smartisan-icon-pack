@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SmartisanT" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/brick</item>
+        <item name="android:statusBarColor">@color/bar</item>
+        <item name="android:navigationBarColor">@color/bar</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <!-- 壁纸预览：半透明窗口，返回时能看到下面的列表，大图可以缩回原来的位置 -->
+    <style name="Theme.SmartisanT.Preview" parent="@style/Theme.SmartisanT">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">@color/bar</item>
+        <item name="android:navigationBarColor">@color/bar</item>
+        <item name="android:colorAccent">@color/brick</item>
+    </style>
+</resources>

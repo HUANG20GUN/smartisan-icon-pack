@@ -1,0 +1,18 @@
+# 构建中间产物与打包结果（不入库）
+build/
+*.apk
+*.apk.idsig
+*.idsig
+*.log
+
+# 历史备份与原始字体源文件（仓库里只留子集后的字体）
+backup_pre_v243/
+backup_pre_v260/
+font_src/
+
+# 签名密钥：绝对不能提交
+keystore/
+
+# Python 缓存
+__pycache__/
+*.pyc

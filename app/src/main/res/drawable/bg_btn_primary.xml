@@ -1,0 +1,9 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/brick_deep" />
+            <corners android:radius="21dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/bg_orange_pill" />
+</selector>

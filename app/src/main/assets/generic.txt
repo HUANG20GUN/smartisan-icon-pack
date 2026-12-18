@@ -1,0 +1,50 @@
+icon_shezhi	system	设置
+icon_wenjianguanli	system	文件管理
+icon_files	system	文件
+icon_xiangce	system	相册
+icon_xiangce_2	system	相册 二
+icon_xiangji	system	相机
+icon_tianqi	system	天气
+icon_shizhong	system	时钟
+icon_rili	system	日历
+icon_zhinanzhen	system	指南针
+icon_liulanqi	system	浏览器
+icon_liulanqi_2	system	浏览器 二
+icon_xiazai	system	下载
+icon_youjian	system	邮件
+icon_yijiansuoping	system	一键锁屏
+icon_anquanwenjianjia	system	加密文件夹
+icon_lianxiren	social	联系人
+icon_dianhuaben	social	电话本
+icon_xinxi	social	信息
+icon_jisuanqi	tool	计算器
+icon_jisuanqi_2	tool	计算器 二
+icon_jisuanqi_3	tool	计算器 三
+icon_bianqian	tool	便签
+icon_luyin	tool	录音
+icon_luyin_2	tool	录音 二
+icon_luyinji	tool	录音机
+icon_qianbao	tool	钱包
+icon_kuaidi100	tool	快递
+icon_saoyisao	tool	扫一扫
+icon_shoujibanjia	tool	手机搬家
+icon_wendang	tool	文档
+icon_zhutishangdian	tool	主题商店
+icon_qiandao	tool	签到
+icon_musicfree	media	音乐
+icon_yinyue	media	音乐 二
+icon_yingshidaquan	media	影视
+icon_yingshiyunshipin	media	影视云
+icon_shipin	media	视频
+icon_qingting	media	听书
+icon_qingtingfm	media	电台
+icon_yuedu	media	阅读
+icon_yuedu_2	media	阅读 二
+icon_yuedu_3	media	阅读 三
+icon_camera_assistant	media	相机助手
+icon_journey	travel	旅程
+icon_ditietong	travel	地铁
+icon_qunaerlvxing	travel	旅行
+icon_didachuxing	travel	出行
+icon_shangcheng	shop	商城
+icon_fanli	shop	返利

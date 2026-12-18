@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 滑杆圆钮：白色小圆 + 一圈极细灰线，外面留出手指可按的范围 -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="6dp">
+    <shape android:shape="oval">
+        <size android:width="18dp" android:height="18dp" />
+        <solid android:color="@color/white" />
+        <stroke android:width="1dp" android:color="#D8DCE4" />
+    </shape>
+</inset>

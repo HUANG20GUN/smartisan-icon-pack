@@ -1,0 +1,120 @@
+58895_4bb604337bdb83ceb4d26c935ff4bb4c.jpg	2	足迹
+agatha_christie.jpg	0	阿加莎·克里斯蒂诞生
+andersen.jpg	3	安徒生出版第一部童话集
+berlin_wall.jpg	2	推倒柏林墙
+bob_dylan.jpg	3	鲍勃迪伦首次公开演出
+camera.jpg	1	照相机发明者达盖尔出生
+charge.jpg	2	世界最后一次成功的骑兵冲锋
+christmas_truce.jpg	2	圣诞节休战
+darwin.jpg	0	达尔文开始五年的环球旅行
+dog_in_space.jpg	2	第一只进入地球轨道的狗
+don_quixote.jpg	3	《唐吉诃德》出版
+doppler.jpg	0	多普勒出生
+emoticon.jpg	1	历史上第一个网络表情符号诞生
+encyclopedia.jpg	3	1768-12-6 《大英百科全书》出版 First publish of The Encyclopædia Britannica
+escher.jpg	0	画家埃舍尔出生
+ether.jpg	1	人类首次公开使用乙醚
+friends.jpg	3	老友记首播
+google1.jpg	1	Google生日 Birthday of Google
+google2.jpg	1	Google生日 Birthday of Google
+instant_noodle.jpg	1	世界第一份方便面问世
+ipod.jpg	1	第一代
+jack_kerouac.jpg	0	杰克·凯鲁亚克去世
+kepler1.jpg	0	约翰内斯·开普勒出生
+kepler2.jpg	0	约翰内斯·开普勒出生
+kfc.jpg	0	肯德基创始人哈兰·山德士诞辰
+light_bulb.jpg	1	世界上第一盏电灯诞生
+lilienthal.jpg	0	滑翔机之父李林塔尔出生
+little_prince.jpg	0	《小王子》作者出生
+mario.jpg	1	《超级马里奥兄弟》面世
+mcdonald1.jpg	0	麦当劳创办人出生
+mcdonald2.jpg	0	麦当劳创办人出生
+michael_jackson.jpg	0	迈克尔·杰克逊诞生
+microwave.jpg	1	微波炉面世
+moma.jpg	3	纽约现代艺术博物馆（
+moon.jpg	2	人类首次登上月球
+moon_back.jpg	2	人类首次拍摄到月球背面
+motocycle.jpg	1	戴勒姆发明摩托车
+mouse.jpg	1	道格拉斯发明鼠标获得专利
+nature.jpg	1	英国科学杂志《自然》出版
+opera_house.jpg	3	澳大利亚悉尼歌剧院建成
+origin_of_species.jpg	1	达尔文《物种起源》出版
+penicillin.jpg	1	弗莱明发现青霉素
+phonograph.jpg	1	爱迪生宣布发明留声机
+polaroid.jpg	1	告别宝丽来
+prime_meridian.jpg	2	本初子午线
+psyco.jpg	3	《惊魂记》在美国首演
+quaternion.jpg	1	数学家汉密尔顿发现四元数
+schrodinger.jpg	0	薛定谔诞生
+simpson.jpg	3	动画片《辛普森一家》首播
+sliced_bread.jpg	1	切片面包被发明
+south_pole.jpg	2	人类首次到达南极点
+tetris.jpg	1	电子游戏《俄罗斯方块》发布
+woody_allen.jpg	0	伍迪·艾伦出生
+x_ray.jpg	1	首次发现
+apple_01.jpg	4	优胜美地
+apple_02.jpg	4	优胜美地（二）
+apple_03.jpg	4	优胜美地（三）
+apple_04.jpg	4	优胜美地河谷
+apple_05.jpg	4	酋长岩
+apple_06.jpg	4	酋长岩暮色
+apple_07.jpg	4	内华达山脉
+apple_08.jpg	4	内华达山脉（二）
+apple_09.jpg	4	高地山脉
+apple_10.jpg	4	莫哈韦沙漠（日）
+apple_11.jpg	4	莫哈韦沙漠（夜）
+apple_12.jpg	4	Big Sur 海岸
+apple_13.jpg	4	Big Sur 夜色
+apple_14.jpg	4	Ventura 流光
+apple_15.jpg	4	Ventura 暗涌
+apple_16.jpg	4	Sonoma 涟漪
+apple_17.jpg	4	Sonoma 暮色
+apple_18.jpg	4	Sequoia 曙光
+apple_19.jpg	4	Sequoia 星河
+apple_20.jpg	4	Sequoia 日出
+apple_21.jpg	4	Tahoe 海岸（日）
+apple_22.jpg	4	Tahoe 海岸（暮）
+apple_23.jpg	4	Tahoe 海岸（夜）
+apple_24.jpg	4	Tahoe 流光
+apple_25.jpg	4	羚羊峡谷
+apple_26.jpg	4	沙漠（一）
+apple_27.jpg	4	死亡谷
+apple_28.jpg	4	巴哈马航拍
+apple_29.jpg	4	青池
+apple_30.jpg	4	湖畔
+apple_31.jpg	4	银河
+apple_32.jpg	4	雪山连绵
+apple_33.jpg	4	翻涌
+apple_34.jpg	4	雪原
+apple_35.jpg	4	雾林
+apple_36.jpg	4	地球地平线
+scene_01.jpg	5	隐于雾中的城堡
+scene_02.jpg	5	荒原落日
+scene_03.jpg	5	海岸巨石
+scene_04.jpg	5	山谷林海
+scene_05.jpg	5	雪峰与松林
+scene_06.jpg	5	雪山日光
+scene_07.jpg	5	雪山树林
+scene_08.jpg	5	雪峰群
+scene_09.jpg	5	雪中瀑布
+scene_10.jpg	5	雪原河流
+scene_11.jpg	5	湖畔孤树
+scene_12.jpg	5	冰河与雪山
+scene_13.jpg	5	礁石海岸
+scene_14.jpg	5	雾中草野
+scene_15.jpg	5	荒漠岩壁
+scene_16.jpg	5	沙丘
+scene_17.jpg	5	雪山与湖
+scene_18.jpg	5	林间溪流
+scene_19.jpg	5	绿荫树林
+scene_20.jpg	5	海浪翻涌
+scene_21.jpg	5	峡谷河流
+scene_22.jpg	5	水边水草
+scene_23.jpg	5	红叶
+scene_24.jpg	5	水上晨雾
+scene_25.jpg	5	沙滩浪花
+scene_26.jpg	5	碧水
+scene_27.jpg	5	林间公路
+scene_28.jpg	5	浪拍礁岸
+scene_29.jpg	5	岩壁特写
+scene_30.jpg	5	高原小瀑

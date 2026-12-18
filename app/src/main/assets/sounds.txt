@@ -1,0 +1,43 @@
+s_r01.mp3	班卓琴	0
+s_r02.mp3	金贝鼓	0
+s_r03.mp3	跳跃音符	0
+s_r04.mp3	爱的劳工	0
+s_r05.mp3	被禁忌的游戏	0
+s_r06.mp3	卡通	0
+s_r07.mp3	经典铃声	0
+s_r08.mp3	地平线	0
+s_r09.mp3	电子 1	0
+s_r10.mp3	电子 2	0
+s_r11.mp3	卡农	0
+s_r12.mp3	Killing	0
+s_r13.mp3	京都	0
+s_r14.mp3	没心没肺	0
+s_r15.mp3	米店	0
+s_r16.mp3	水车	0
+s_r17.mp3	太阳照常升起	0
+s_n01.mp3	Adara	1
+s_n02.mp3	铃	1
+s_n03.mp3	Pollux	1
+s_n04.mp3	Tejat	1
+s_n05.mp3	刺客	1
+s_n06.mp3	登场	1
+s_n07.mp3	治愈	1
+s_n08.mp3	复苏	1
+s_n09.mp3	锤子通知音 1	1
+s_n10.mp3	锤子通知音 2	1
+s_n11.mp3	锤子通知音 3	1
+s_n12.mp3	铁片琴	1
+s_a01.mp3	班卓琴	2
+s_a02.mp3	金贝鼓	2
+s_a03.mp3	跳跃音符	2
+s_a04.mp3	爱的劳工	2
+s_a05.mp3	被禁忌的游戏	2
+s_a06.mp3	玻璃瓶	2
+s_a07.mp3	地平线	2
+s_a08.mp3	机械闹钟	2
+s_a09.mp3	卡农	2
+s_a10.mp3	Killing	2
+s_a11.mp3	没心没肺	2
+s_a12.mp3	米店	2
+s_a13.mp3	水车	2
+s_a14.mp3	太阳照常升起	2

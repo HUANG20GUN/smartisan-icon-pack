@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 冷灰底 + 纯白卡 + 橙色渐变，取色自一卒听库的界面截图 -->
+    <color name="paper">#E4E7ED</color>
+    <color name="paper_deep">#D8DCE4</color>
+    <color name="bar">#F1F2F6</color>
+    <color name="card">#FCFDFF</color>
+    <color name="ink">#1A1B1D</color>
+    <color name="ink_2">#5F636C</color>
+    <color name="ink_3">#8C909A</color>
+    <color name="brick">#FC7732</color>
+    <color name="brick_deep">#EE5F1E</color>
+    <color name="brick_light">#FFA24C</color>
+    <color name="line">#ECEEF3</color>
+    <color name="white">#FFFFFF</color>
+    <color name="scrim">#000000</color>
+    <color name="press">#0D000000</color>
+    <color name="ic_launcher_background">#161618</color>
+</resources>
