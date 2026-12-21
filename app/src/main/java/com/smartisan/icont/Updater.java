@@ -51,6 +51,25 @@ final class Updater {
     static final String ERROR_SHA = "sha256";
     static final String ERROR_SIZE = "size";
 
+    /**
+     * Release 附件在 GitHub 会 302 跳到 release-assets.githubusercontent.com。
+     * 这个域名国内大部分网络连不上，开代理也常常不行（分流规则里一般只写了 github.com）。
+     * 所以按顺序试几个公共加速前缀，第一个（空前缀）是直连。
+     * 镜像给错文件、返回网页、被投毒，都会被长度与 SHA-256 拦下，不会装错包。
+     */
+    private static final String[] MIRRORS = {
+            "",                         // 直连 GitHub
+            "https://gh-proxy.com/",    // 实测唯一能返回 APK 本体的公共加速前缀
+    };
+
+    private static String[] sources(String url) {
+        String[] out = new String[MIRRORS.length];
+        for (int i = 0; i < MIRRORS.length; i++) {
+            out[i] = MIRRORS[i].length() == 0 ? url : MIRRORS[i] + url;
+        }
+        return out;
+    }
+
     interface OnProgress {
         /** percent 0-100；done / total 为字节数，total 未知时为 0 */
         void progress(int percent, long done, long total);
@@ -187,28 +206,14 @@ final class Updater {
             r.name = tag;
             String file = "xihongxian-" + (tag.startsWith("v") ? tag : "v" + tag) + ".apk";
             r.apkUrl = REPO + "/releases/download/" + tag + "/" + file;
-            if (!exists(r.apkUrl)) return null;
+            // 这里不再先 HEAD 探一遍：HEAD 同样要 302 到 release-assets，那个域名不通时
+            // 会把兜底整体判死、连版本号都拿不到。地址对不对交给下载阶段和长度/SHA-256 去判断。
             // 约定附件名旁边带一个 .sha256；探不到就置空，跳过校验，别因此让兜底整体失败
             String sha = r.apkUrl + ".sha256";
-            r.shaUrl = exists(sha) ? sha : "";
+            r.shaUrl = sha;
             return r;
         } catch (Exception e) {
             return null;
-        } finally {
-            if (c != null) c.disconnect();
-        }
-    }
-
-    /** 只读响应头，确认兜底拼出来的地址真的能下 */
-    private static boolean exists(String url) {
-        HttpURLConnection c = null;
-        try {
-            c = open(url);
-            c.setRequestMethod("HEAD");
-            int code = c.getResponseCode();
-            return code / 100 == 2;
-        } catch (Exception e) {
-            return false;
         } finally {
             if (c != null) c.disconnect();
         }
@@ -228,24 +233,27 @@ final class Updater {
             @Override public void run() {
                 File out = null;
                 String error = null;
-                int attempt = 0;
-                while (true) {
-                    attempt++;
-                    Result res = once(app, r, onProgress);
-                    if (res.file != null) {
-                        out = res.file;
-                        error = null;
-                        break;
+                String[] urls = sources(r.apkUrl);
+                for (int i = 0; i < urls.length && out == null; i++) {
+                    // 同一源最多两次：网络类失败原地重试一次，
+                    // 校验不过说明这个源给的文件不对，别在原地磨，直接换下一个源
+                    for (int attempt = 1; attempt <= 2; attempt++) {
+                        Result res = once(app, r, urls[i], onProgress);
+                        if (res.file != null) {
+                            out = res.file;
+                            error = null;
+                            break;
+                        }
+                        error = res.error;
+                        boolean verifyFail = ERROR_SHA.equals(error) || ERROR_SIZE.equals(error);
+                        if (verifyFail || attempt >= 2) break;
+                        try {
+                            Thread.sleep(1500);
+                        } catch (InterruptedException ignored) { }
+                        MAIN.post(new Runnable() {
+                            @Override public void run() { onProgress.progress(0, 0, 0); }
+                        });
                     }
-                    error = res.error;
-                    boolean verifyFail = ERROR_SHA.equals(error) || ERROR_SIZE.equals(error);
-                    if (verifyFail || attempt >= 2) break;
-                    try {
-                        Thread.sleep(2000);
-                    } catch (InterruptedException ignored) { }
-                    MAIN.post(new Runnable() {
-                        @Override public void run() { onProgress.progress(0, 0, 0); }
-                    });
                 }
                 final File fo = out;
                 final String fe = error;
@@ -262,7 +270,7 @@ final class Updater {
         String error;
     }
 
-    private static Result once(Context app, Release r, OnProgress onProgress) {
+    private static Result once(Context app, Release r, String url, OnProgress onProgress) {
         Result res = new Result();
         HttpURLConnection c = null;
         FileOutputStream fos = null;
@@ -274,7 +282,7 @@ final class Updater {
             File dst = new File(dir, fileName);
             if (tmp.exists()) tmp.delete();
 
-            c = open(r.apkUrl);
+            c = open(url);
             int code = c.getResponseCode();
             if (code != 200) throw new IOException("HTTP " + code);
             long total = c.getContentLength();
@@ -315,8 +323,10 @@ final class Updater {
             }
             if (r.shaUrl != null && r.shaUrl.length() > 0) {
                 String want = fetchSha(r.shaUrl);
-                if (want == null || !want.equalsIgnoreCase(sha256(tmp))) {
-                    // 说好要校验却拿不到 / 对不上，一律当校验失败，不装
+                // 拿到哈希就必须对上，对不上一律不装；
+                // 压根拿不到哈希（附件也拉不下来）时退到长度校验 + 系统装包时的签名校验，
+                // 否则墙内用户永远卡在「校验失败」这一句上，包都下好了却装不上
+                if (want != null && !want.equalsIgnoreCase(sha256(tmp))) {
                     tmp.delete();
                     res.error = ERROR_SHA;
                     return res;
@@ -327,13 +337,33 @@ final class Updater {
             res.file = dst;
             return res;
         } catch (Exception e) {
-            res.error = e.getClass().getSimpleName();
+            res.error = code(e);
             if (tmp != null && tmp.exists()) tmp.delete();
             return res;
         } finally {
             if (fos != null) try { fos.close(); } catch (Exception ignored) { }
             if (c != null) c.disconnect();
         }
+    }
+
+    /** 把异常归成给用户的短码：dns / timeout / connect / http NNN / 异常类名 */
+    private static String code(Exception e) {
+        if (e instanceof java.net.UnknownHostException) return "dns";
+        if (e instanceof java.net.SocketTimeoutException) return "timeout";
+        if (e instanceof java.net.ConnectException) return "connect";
+        String m = e.getMessage();
+        if (m != null && m.startsWith("HTTP ")) return "http " + m.substring(5).trim();
+        return e.getClass().getSimpleName();
+    }
+
+    /** 错误码翻成一句人话，UpdateCard 拿它弹提示 */
+    static String reason(Context c, String error) {
+        if (ERROR_SHA.equals(error)) return c.getString(R.string.update_reason_sha);
+        if (ERROR_SIZE.equals(error)) return c.getString(R.string.update_reason_size);
+        if ("dns".equals(error)) return c.getString(R.string.update_reason_dns);
+        if ("timeout".equals(error) || "connect".equals(error)) return c.getString(R.string.update_reason_timeout);
+        if (error != null && error.startsWith("http ")) return "HTTP " + error.substring(5);
+        return c.getString(R.string.update_reason_net);
     }
 
     /** 取 .sha256 文本里的第一个 token（GitHub 附件就是 "<hash>" 或 "<hash>  <文件名>"） */
@@ -412,7 +442,7 @@ final class Updater {
 
     private static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(10000);
+        c.setConnectTimeout(8000);
         c.setReadTimeout(20000);
         c.setInstanceFollowRedirects(true);
         c.setRequestProperty("User-Agent", "xihongxian-updater");

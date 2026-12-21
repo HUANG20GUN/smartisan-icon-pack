@@ -168,8 +168,10 @@ final class UpdateCard {
                                     // 校验失败（哈希/长度）和网络失败分开说：前者要用户重新下，后者是网的问题
                                     boolean verify = Updater.ERROR_SHA.equals(error)
                                             || Updater.ERROR_SIZE.equals(error);
-                                    Ui.toast(a, a.getString(verify
-                                            ? R.string.update_verify_fail : R.string.update_dl_fail));
+                                    Ui.toast(a, verify
+                                            ? a.getString(R.string.update_verify_fail)
+                                            : a.getString(R.string.update_dl_fail_reason,
+                                                    Updater.reason(a, error)));
                                     return;
                                 }
                                 apk = file;
