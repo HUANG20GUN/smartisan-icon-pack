@@ -528,7 +528,7 @@ public class SoundActivity extends Activity {
     private Uri exportToRingtones(File src) {
         String display = src.getName();
         String mime = mimeOf(display);
-        String rel = Environment.DIRECTORY_RINGTONES + "/锤子图标包/";
+        String rel = Environment.DIRECTORY_RINGTONES + "/细红线/";
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 // 同一个文件以前设置过就直接复用，不然每设置一次就多出一份「xxx (1).mp3」
@@ -565,7 +565,7 @@ public class SoundActivity extends Activity {
             } else {
                 File publicDir = new File(
                         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_RINGTONES),
-                        "锤子图标包");
+                        "细红线");
                 if (!publicDir.exists()) publicDir.mkdirs();
                 File dst = new File(publicDir, display);
                 writeTo(new FileInputStream(src), dst);

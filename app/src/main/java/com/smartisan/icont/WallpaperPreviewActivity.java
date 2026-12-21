@@ -961,29 +961,29 @@ public class WallpaperPreviewActivity extends Activity {
         return dst;
     }
 
-    /** 保存原图到相册 Pictures/锤子图标包 */
+    /** 保存原图到相册 Pictures/细红线 */
     private void saveToGallery() {
         if (bmp == null) {
             Ui.toast(this, "图片还没加载完，稍等一下");
             return;
         }
-        String name = "锤子图标包壁纸_" + System.currentTimeMillis() + ".jpg";
+        String name = "细红线壁纸_" + System.currentTimeMillis() + ".jpg";
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 ContentValues cv = new ContentValues();
                 cv.put(MediaStore.Images.Media.DISPLAY_NAME, name);
                 cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-                cv.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/锤子图标包");
+                cv.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/细红线");
                 Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
                 if (uri == null) throw new Exception("无法写入相册");
                 OutputStream os = getContentResolver().openOutputStream(uri);
                 bmp.compress(Bitmap.CompressFormat.JPEG, 96, os);
                 os.flush();
                 os.close();
-                Ui.toast(this, "已保存到相册：Pictures/锤子图标包");
+                Ui.toast(this, "已保存到相册：Pictures/细红线");
             } else {
                 File dir = new File(Environment.getExternalStoragePublicDirectory(
-                        Environment.DIRECTORY_PICTURES), "锤子图标包");
+                        Environment.DIRECTORY_PICTURES), "细红线");
                 if (!dir.exists()) dir.mkdirs();
                 File f = new File(dir, name);
                 FileOutputStream fos = new FileOutputStream(f);
@@ -992,7 +992,7 @@ public class WallpaperPreviewActivity extends Activity {
                 fos.close();
                 MediaScannerConnection.scanFile(this, new String[]{f.getAbsolutePath()},
                         new String[]{"image/jpeg"}, null);
-                Ui.toast(this, "已保存到相册：Pictures/锤子图标包");
+                Ui.toast(this, "已保存到相册：Pictures/细红线");
             }
         } catch (Exception e) {
             Ui.toast(this, "保存失败：" + e.getMessage());
