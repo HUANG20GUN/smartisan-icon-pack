@@ -36,6 +36,20 @@
             android:textSize="10.5sp" />
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/soundSet"
+        android:layout_width="wrap_content"
+        android:layout_height="28dp"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/bg_btn_ghost"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="@string/sound_set"
+        android:textColor="@color/brick"
+        android:textSize="12sp" />
+
     <ImageView
         android:id="@+id/soundPlay"
         android:layout_width="34dp"

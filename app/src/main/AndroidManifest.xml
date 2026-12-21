@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.smartisan.icont"
-    android:versionCode="54"
-    android:versionName="2.9.3">
+    android:versionCode="56"
+    android:versionName="2.10.1">
 
     <queries>
         <intent>
@@ -16,6 +16,7 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".App"
@@ -83,6 +84,31 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- 足迹每日壁纸：开机/覆盖安装补一次，闹钟到点设当天的 -->
+        <receiver
+            android:name=".FootprintReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.smartisan.icont.FOOTPRINT_DAILY" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 今日足迹小组件：exported 必须 true，桌面由外部进程来要视图 -->
+        <receiver
+            android:name=".FootprintWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_footprint_info" />
+        </receiver>
 
         <provider
             android:name=".ApkProvider"

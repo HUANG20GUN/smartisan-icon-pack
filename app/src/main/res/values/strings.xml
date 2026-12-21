@@ -95,9 +95,9 @@
     <string name="sec_other">我导入的</string>
     <string name="sound_import">导入音频</string>
     <string name="sound_title">铃声</string>
-    <string name="sound_sub">点一下试听，长按设为来电、通知或闹钟</string>
+    <string name="sound_sub">点一下试听，点「设为」可选来电、通知或闹钟</string>
     <string name="sound_empty">还没有音频\n\n点右上角「＋」，支持 mp3 / ogg / wav / m4a</string>
-    <string name="sound_tip_short">点一下试听，长按可以设为铃声</string>
+    <string name="sound_tip_short">点一下试听，点「设为」可以设为铃声</string>
     <string name="sound_tip">音效取自 Smartisan OS 官方升级包，转码后内置，仅作个人美化使用。\n设置过的铃声会同时存一份到 Ringtones/细红线 目录，如果系统不允许直接设置，可以到「设置 → 声音与振动」里手动选择。</string>
     <string name="entry_export">导出本机组件清单</string>
     <string name="entry_export_value">补齐未适配</string>
@@ -157,4 +157,17 @@
     <string name="update_need_perm">请先允许「安装未知应用」，再回来点一次</string>
     <string name="update_no_installer">没有找到安装器</string>
     <string name="update_new_ver_toast">发现新版本 %1$s</string>
+    <string name="update_verify_fail">安装包校验失败，已取消安装</string>
+    <string name="update_downloading_mb">下载中 %1$d%% · %2$s / %3$s</string>
+
+    <!-- 铃声「设为」按钮 -->
+    <string name="sound_set">设为</string>
+
+    <!-- 足迹每日壁纸与小组件 -->
+    <string name="mine_footprint_auto">足迹每日壁纸</string>
+    <string name="footprint_auto_on">已开启，每天凌晨自动换成当日足迹</string>
+    <string name="footprint_auto_off">已关闭足迹每日壁纸</string>
+    <string name="footprint_auto_value_on">开</string>
+    <string name="footprint_auto_value_off">关</string>
+    <string name="widget_desc">今日足迹</string>
 </resources>

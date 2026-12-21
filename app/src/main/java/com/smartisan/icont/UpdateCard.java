@@ -14,6 +14,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
@@ -72,15 +73,34 @@ final class UpdateCard {
 
         String notes = clean(r.notes);
         if (notes.length() > 0) {
-            TextView body = new TextView(a);
+            final TextView body = new TextView(a);
             body.setText(notes);
             body.setTextSize(13.5f);
             body.setTextColor(a.getResources().getColor(R.color.ink_2));
             body.setLineSpacing(Ui.dp(a, 5), 1f);
+            // 说明可能很长（一版写了一堆细节），塞进限高 180dp 的滚动区；
+            // 短的时候按内容自适应，滚动区自己也是可点的，点在正文上不会被当成点空白关卡片
+            final ScrollView sc = new ScrollView(a);
+            sc.setFillViewport(true);
+            sc.setVerticalScrollBarEnabled(false);
+            sc.setClickable(true);
+            sc.addView(body, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             bp.topMargin = Ui.dp(a, 12);
-            card.addView(body, bp);
+            card.addView(sc, bp);
+            sc.post(new Runnable() {
+                @Override public void run() {
+                    int max = Ui.dp(a, 180);
+                    int full = body.getMeasuredHeight() + sc.getPaddingTop() + sc.getPaddingBottom();
+                    if (full > max) {
+                        ViewGroup.LayoutParams lp = sc.getLayoutParams();
+                        lp.height = max;
+                        sc.setLayoutParams(lp);
+                    }
+                }
+            });
         }
 
         final TextView go = new TextView(a);
@@ -116,7 +136,9 @@ final class UpdateCard {
         go.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (downloading) return;
-                if (apk != null && apk.exists()) {
+                // 只有「这个文件就是当前卡片要的那个版本」才直接装，
+                // 否则上次下完没装的旧包会把这次的新版顶掉
+                if (apk != null && apk.exists() && r.version().equals(apkVersion)) {
                     Ui.dismissCard(dlg, root, card);
                     Updater.install(a, apk);
                     return;
@@ -124,11 +146,16 @@ final class UpdateCard {
                 downloading = true;
                 go.setText(a.getString(R.string.update_downloading, 0));
                 go.setAlpha(0.6f);
-                Updater.download(a, r.apkUrl, "xihongxian-" + r.version() + ".apk",
+                Updater.download(a, r,
                         new Updater.OnProgress() {
-                            @Override public void progress(int percent) {
+                            @Override public void progress(int percent, long done, long total) {
                                 if (!dlg.isShowing()) return;
-                                go.setText(a.getString(R.string.update_downloading, percent));
+                                if (total > 0) {
+                                    go.setText(a.getString(R.string.update_downloading_mb,
+                                            percent, sizeText(done), sizeText(total)));
+                                } else {
+                                    go.setText(a.getString(R.string.update_downloading, percent));
+                                }
                             }
                         },
                         new Updater.OnDownload() {
@@ -138,10 +165,15 @@ final class UpdateCard {
                                 if (!dlg.isShowing()) return;
                                 if (file == null) {
                                     go.setText(a.getString(R.string.update_download));
-                                    Ui.toast(a, a.getString(R.string.update_dl_fail));
+                                    // 校验失败（哈希/长度）和网络失败分开说：前者要用户重新下，后者是网的问题
+                                    boolean verify = Updater.ERROR_SHA.equals(error)
+                                            || Updater.ERROR_SIZE.equals(error);
+                                    Ui.toast(a, a.getString(verify
+                                            ? R.string.update_verify_fail : R.string.update_dl_fail));
                                     return;
                                 }
                                 apk = file;
+                                apkVersion = r.version();
                                 go.setText(a.getString(R.string.update_install));
                             }
                         });
@@ -170,15 +202,14 @@ final class UpdateCard {
 
         dlg.setContentView(root);
         Ui.present(a, dlg, root, card);
-
-        // 卡片关掉还没下完，就把这次下载留到下次（文件在 .part，不占显示）
-        dlg.setOnDismissListener(new DialogInterface.OnDismissListener() {
-            @Override public void onDismiss(DialogInterface d) { downloading = false; }
-        });
+        // downloading 不在关闭时清：关掉卡片下载还在后台跑，
+        // 清了再开一张卡就能对同一个 .part 并发下第二遍
     }
 
     private static boolean downloading;
     private static File apk;
+    /** apk 是哪个版本下的；版本对不上就当没有，重新下 */
+    private static String apkVersion = "";
 
     private static String sizeText(long bytes) {
         if (bytes >= 1024L * 1024L) {
@@ -187,23 +218,19 @@ final class UpdateCard {
         return (bytes / 1024L) + " KB";
     }
 
-    /** 更新说明去掉 Markdown 记号，压到 6 行以内 */
+    /** 更新说明去掉 Markdown 记号，全文保留——长了由外层 ScrollView 滚动查看 */
     private static String clean(String notes) {
         if (notes == null) return "";
         StringBuilder sb = new StringBuilder();
         String[] lines = notes.replace("\r", "").split("\n");
-        int used = 0;
         for (String line : lines) {
             String s = line.trim();
             if (s.length() == 0) continue;
             s = s.replaceAll("^#+\\s*", "").replaceAll("^[-*]\\s*", "· ");
             s = s.replace("**", "").replace("`", "");
-            if (used > 0) sb.append("\n");
+            if (sb.length() > 0) sb.append("\n");
             sb.append(s);
-            used++;
-            if (used >= 6) break;
         }
-        String out = sb.toString();
-        return out.length() > 320 ? out.substring(0, 320) + "…" : out;
+        return sb.toString();
     }
 }

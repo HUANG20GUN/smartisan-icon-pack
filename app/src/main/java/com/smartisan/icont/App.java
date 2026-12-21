@@ -115,8 +115,19 @@ public class App extends Application {
             text = read(last, 9000);
         } else {
             String s = read(steps, 4000);
-            // 只记了「打开」、没记到「开始排首页」的，是显示过出错信息或被清理后台打断的那一次，不算故障
-            if (s.length() == 0 || s.endsWith("首页已显示\n") || !s.contains("开始排首页")) {
+            // 判定只能看「有没有走到首页已显示」，不能看最后一行：
+            // 后台线程（足迹壁纸）在首页显示之后还会再记一步，用 endsWith 会把正常退出误判成故障
+            if (s.length() == 0 || s.contains("首页已显示") || !s.contains("开始排首页")) {
+                steps.delete();
+                return false;
+            }
+            // 被系统清理内存、被桌面强停、覆盖安装，都不是 App 的问题，不弹这页吓人。
+            // 这里用数值，编译用的 android.jar 里缺 REASON_PACKAGE_UPDATED 等常量：
+            // 3 LOW_MEMORY / 9 EXCESSIVE_RESOURCE_USAGE / 10 USER_REQUESTED / 11 USER_STOPPED
+            // 13 OTHER / 15 PACKAGE_STATE_CHANGE / 16 PACKAGE_UPDATED
+            int reason = lastExitReason(a);
+            if (reason == 3 || reason == 9 || reason == 10 || reason == 11
+                    || reason == 13 || reason == 15 || reason == 16) {
                 steps.delete();
                 return false;
             }
@@ -167,6 +178,17 @@ public class App extends Application {
 
         a.setContentView(root);
         return true;
+    }
+
+    /** 上次进程退出的原因编号；查不到（或低于 Android 11）返回 -1 */
+    private static int lastExitReason(Activity a) {
+        if (Build.VERSION.SDK_INT < 30) return -1;
+        try {
+            ActivityManager am = (ActivityManager) a.getSystemService(ACTIVITY_SERVICE);
+            List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(null, 0, 1);
+            if (list != null && !list.isEmpty()) return list.get(0).getReason();
+        } catch (Exception ignored) { }
+        return -1;
     }
 
     /** Android 11 起可以查到上次进程退出的原因；底层崩溃会带一段记录 */

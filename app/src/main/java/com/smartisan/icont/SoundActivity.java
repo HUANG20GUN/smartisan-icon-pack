@@ -332,6 +332,10 @@ public class SoundActivity extends Activity {
             row.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override public boolean onLongClick(View v) { showActions(it); return true; }
             });
+            // 行内的「设为」：和长按走同一条路。按钮自己可点，事件被它吃掉，不会顺带触发整行的试听
+            row.findViewById(R.id.soundSet).setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { showActions(it); }
+            });
             card.addView(row, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, dp(58)));
             shown++;

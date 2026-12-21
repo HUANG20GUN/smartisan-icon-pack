@@ -14,11 +14,13 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -45,8 +47,13 @@ final class Updater {
         void done(Release r, String error);
     }
 
+    /** 校验类失败（哈希不符 / 长度不符），UpdateCard 据此提示「校验失败」而不是「网络失败」 */
+    static final String ERROR_SHA = "sha256";
+    static final String ERROR_SIZE = "size";
+
     interface OnProgress {
-        void progress(int percent);
+        /** percent 0-100；done / total 为字节数，total 未知时为 0 */
+        void progress(int percent, long done, long total);
     }
 
     interface OnDownload {
@@ -59,6 +66,8 @@ final class Updater {
         String name = "";
         String notes = "";
         String apkUrl = "";
+        /** .sha256 附件地址；没有这个附件时为空串，下载就跳过哈希校验 */
+        String shaUrl = "";
         long size;
 
         String version() {
@@ -120,13 +129,15 @@ final class Updater {
                     rel.notes = o.optString("body", "");
                     JSONArray assets = o.optJSONArray("assets");
                     if (assets != null) {
+                        // 两个附件都要看：.apk 本体和可选的 .apk.sha256，顺序不定所以不 break
                         for (int i = 0; i < assets.length(); i++) {
                             JSONObject a = assets.getJSONObject(i);
-                            String n = a.optString("name", "");
-                            if (n.toLowerCase().endsWith(".apk")) {
+                            String n = a.optString("name", "").toLowerCase();
+                            if (n.endsWith(".apk.sha256")) {
+                                rel.shaUrl = a.optString("browser_download_url", "");
+                            } else if (n.endsWith(".apk")) {
                                 rel.apkUrl = a.optString("browser_download_url", "");
                                 rel.size = a.optLong("size", 0);
-                                break;
                             }
                         }
                     }
@@ -177,6 +188,9 @@ final class Updater {
             String file = "xihongxian-" + (tag.startsWith("v") ? tag : "v" + tag) + ".apk";
             r.apkUrl = REPO + "/releases/download/" + tag + "/" + file;
             if (!exists(r.apkUrl)) return null;
+            // 约定附件名旁边带一个 .sha256；探不到就置空，跳过校验，别因此让兜底整体失败
+            String sha = r.apkUrl + ".sha256";
+            r.shaUrl = exists(sha) ? sha : "";
             return r;
         } catch (Exception e) {
             return null;
@@ -202,54 +216,36 @@ final class Updater {
 
     // ---------------- 下载 ----------------
 
-    static void download(final Context ctx, final String url, final String fileName,
+    /**
+     * 下载安装包：网络类失败最多重来一次（等 2 秒、删半截文件）；
+     * 校验类失败（长度或 SHA-256 不符）不重试，直接报错——文件本身不对，重下大概率还是错的。
+     * 只有长度与哈希都过关才把 .part 改名成正式文件，改名失败也算失败，绝不把可疑文件交出去。
+     */
+    static void download(final Context ctx, final Release r,
                          final OnProgress onProgress, final OnDownload cb) {
         final Context app = ctx.getApplicationContext();
         POOL.execute(new Runnable() {
             @Override public void run() {
                 File out = null;
                 String error = null;
-                HttpURLConnection c = null;
-                FileOutputStream fos = null;
-                try {
-                    c = open(url);
-                    int code = c.getResponseCode();
-                    if (code != 200) throw new IOException("HTTP " + code);
-                    long total = c.getContentLength();
-                    File dir = ApkProvider.dir(app);
-                    File tmp = new File(dir, fileName + ".part");
-                    File dst = new File(dir, fileName);
-                    InputStream in = c.getInputStream();
-                    fos = new FileOutputStream(tmp);
-                    byte[] buf = new byte[16384];
-                    long got = 0;
-                    int last = -1;
-                    int n;
-                    while ((n = in.read(buf)) > 0) {
-                        fos.write(buf, 0, n);
-                        got += n;
-                        if (total > 0) {
-                            final int p = (int) Math.min(100, got * 100 / total);
-                            if (p != last) {
-                                last = p;
-                                MAIN.post(new Runnable() {
-                                    @Override public void run() { onProgress.progress(p); }
-                                });
-                            }
-                        }
+                int attempt = 0;
+                while (true) {
+                    attempt++;
+                    Result res = once(app, r, onProgress);
+                    if (res.file != null) {
+                        out = res.file;
+                        error = null;
+                        break;
                     }
-                    fos.flush();
-                    fos.close();
-                    fos = null;
-                    if (tmp.length() < 1024) throw new IOException("empty");
-                    if (dst.exists()) dst.delete();
-                    if (!tmp.renameTo(dst)) throw new IOException("rename");
-                    out = dst;
-                } catch (Exception e) {
-                    error = e.getClass().getSimpleName();
-                } finally {
-                    if (fos != null) try { fos.close(); } catch (Exception ignored) { }
-                    if (c != null) c.disconnect();
+                    error = res.error;
+                    boolean verifyFail = ERROR_SHA.equals(error) || ERROR_SIZE.equals(error);
+                    if (verifyFail || attempt >= 2) break;
+                    try {
+                        Thread.sleep(2000);
+                    } catch (InterruptedException ignored) { }
+                    MAIN.post(new Runnable() {
+                        @Override public void run() { onProgress.progress(0, 0, 0); }
+                    });
                 }
                 final File fo = out;
                 final String fe = error;
@@ -258,6 +254,129 @@ final class Updater {
                 });
             }
         });
+    }
+
+    /** 单次下载的结果：要么拿到校验通过的文件，要么带一个错误标记 */
+    private static final class Result {
+        File file;
+        String error;
+    }
+
+    private static Result once(Context app, Release r, OnProgress onProgress) {
+        Result res = new Result();
+        HttpURLConnection c = null;
+        FileOutputStream fos = null;
+        File tmp = null;
+        try {
+            String fileName = "xihongxian-" + r.version() + ".apk";
+            File dir = ApkProvider.dir(app);
+            tmp = new File(dir, fileName + ".part");
+            File dst = new File(dir, fileName);
+            if (tmp.exists()) tmp.delete();
+
+            c = open(r.apkUrl);
+            int code = c.getResponseCode();
+            if (code != 200) throw new IOException("HTTP " + code);
+            long total = c.getContentLength();
+            if (total <= 0 && r.size > 0) total = r.size;
+
+            InputStream in = c.getInputStream();
+            fos = new FileOutputStream(tmp);
+            byte[] buf = new byte[16384];
+            long got = 0;
+            int last = -1;
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                fos.write(buf, 0, n);
+                got += n;
+                if (total > 0) {
+                    final int p = (int) Math.min(100, got * 100 / total);
+                    final long g = got;
+                    final long t = total;
+                    if (p != last) {
+                        last = p;
+                        MAIN.post(new Runnable() {
+                            @Override public void run() { onProgress.progress(p, g, t); }
+                        });
+                    }
+                }
+            }
+            fos.flush();
+            fos.close();
+            fos = null;
+
+            long len = tmp.length();
+            if (len < 1024) throw new IOException("empty");
+            // 长度对不上说明下漏了，先拦住
+            if (r.size > 0 && len != r.size) {
+                tmp.delete();
+                res.error = ERROR_SIZE;
+                return res;
+            }
+            if (r.shaUrl != null && r.shaUrl.length() > 0) {
+                String want = fetchSha(r.shaUrl);
+                if (want == null || !want.equalsIgnoreCase(sha256(tmp))) {
+                    // 说好要校验却拿不到 / 对不上，一律当校验失败，不装
+                    tmp.delete();
+                    res.error = ERROR_SHA;
+                    return res;
+                }
+            }
+            if (dst.exists()) dst.delete();
+            if (!tmp.renameTo(dst)) throw new IOException("rename");
+            res.file = dst;
+            return res;
+        } catch (Exception e) {
+            res.error = e.getClass().getSimpleName();
+            if (tmp != null && tmp.exists()) tmp.delete();
+            return res;
+        } finally {
+            if (fos != null) try { fos.close(); } catch (Exception ignored) { }
+            if (c != null) c.disconnect();
+        }
+    }
+
+    /** 取 .sha256 文本里的第一个 token（GitHub 附件就是 "<hash>" 或 "<hash>  <文件名>"） */
+    private static String fetchSha(String url) {
+        HttpURLConnection c = null;
+        try {
+            c = open(url);
+            if (c.getResponseCode() != 200) return null;
+            String text = read(c.getInputStream()).trim();
+            if (text.length() == 0) return null;
+            int i = 0;
+            while (i < text.length() && !Character.isWhitespace(text.charAt(i))) i++;
+            String hash = text.substring(0, i).trim().toLowerCase();
+            return hash.length() == 64 ? hash : null;
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    /** 流式算 SHA-256，8KB 缓冲，不把整包读进内存 */
+    private static String sha256(File f) {
+        FileInputStream in = null;
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            in = new FileInputStream(f);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            byte[] d = md.digest();
+            StringBuilder sb = new StringBuilder(64);
+            for (byte b : d) {
+                String h = Integer.toHexString(b & 0xff);
+                if (h.length() == 1) sb.append('0');
+                sb.append(h);
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (in != null) try { in.close(); } catch (Exception ignored) { }
+        }
     }
 
     // ---------------- 安装 ----------------

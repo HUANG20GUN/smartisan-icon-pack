@@ -36,15 +36,19 @@ public class MineActivity extends Activity implements View.OnClickListener {
         findViewById(R.id.rowSource).setOnClickListener(this);
         findViewById(R.id.rowChangelog).setOnClickListener(this);
         findViewById(R.id.rowUpdate).setOnClickListener(this);
+        findViewById(R.id.rowFootprintAuto).setOnClickListener(this);
         // 白卡里的文字行：按下浮出一层浅灰，不用缩放
         ((PressLinear) findViewById(R.id.rowFont)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowGuide)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowSource)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowChangelog)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowUpdate)).setHighlight(true);
+        ((PressLinear) findViewById(R.id.rowFootprintAuto)).setHighlight(true);
 
         ((TextView) findViewById(R.id.updateValue)).setText(
                 getString(R.string.update_current, Updater.currentVersion(this)));
+        ((TextView) findViewById(R.id.footprintAutoValue)).setText(FootprintAuto.enabled(this)
+                ? R.string.footprint_auto_value_on : R.string.footprint_auto_value_off);
         silentCheck();
     }
 
@@ -62,6 +66,13 @@ public class MineActivity extends Activity implements View.OnClickListener {
             openDoc("readme.md", getString(R.string.mine_changelog));
         } else if (id == R.id.rowUpdate) {
             checkUpdate(true);
+        } else if (id == R.id.rowFootprintAuto) {
+            // 开关：开的时候会立刻设一次今天的，所以这里不用再等，直接如实说结果口径
+            boolean on = !FootprintAuto.enabled(this);
+            FootprintAuto.setEnabled(this, on);
+            ((TextView) findViewById(R.id.footprintAutoValue)).setText(on
+                    ? R.string.footprint_auto_value_on : R.string.footprint_auto_value_off);
+            Ui.toast(this, getString(on ? R.string.footprint_auto_on : R.string.footprint_auto_off));
         }
     }
 
