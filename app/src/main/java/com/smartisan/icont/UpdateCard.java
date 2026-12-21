@@ -27,6 +27,14 @@ final class UpdateCard {
     private UpdateCard() {}
 
     static void show(final Activity a, final Updater.Release r) {
+        show(a, r, null);
+    }
+
+    /**
+     * onLater：用户选「稍后」时回调，启动弹窗用它记住本次忽略的版本；
+     * 从「我的 → 检查更新」主动打开时传 null。
+     */
+    static void show(final Activity a, final Updater.Release r, final Runnable onLater) {
         final Dialog dlg = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
         dlg.setCanceledOnTouchOutside(false);
 
@@ -99,7 +107,10 @@ final class UpdateCard {
         card.addView(later, lp2);
         PressFx.attach(later, 0.97f, 1f);
         later.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { Ui.dismissCard(dlg, root, card); }
+            @Override public void onClick(View v) {
+                Ui.dismissCard(dlg, root, card);
+                if (onLater != null) onLater.run();
+            }
         });
 
         go.setOnClickListener(new View.OnClickListener() {

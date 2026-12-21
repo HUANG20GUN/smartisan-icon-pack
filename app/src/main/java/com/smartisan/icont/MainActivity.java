@@ -91,6 +91,10 @@ public class MainActivity extends Activity implements View.OnClickListener {
                 App.mark(MainActivity.this, "首页已显示");
             }
         });
+        // 进 App 后安静查一次更新：有新版才弹卡，查不到什么都不做
+        findViewById(R.id.root).postDelayed(new Runnable() {
+            @Override public void run() { UpdateGate.maybe(MainActivity.this); }
+        }, 900);
     }
 
     /** 读壁纸索引，顺便记下每张的日期 */
