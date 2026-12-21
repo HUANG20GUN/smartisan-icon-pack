@@ -63,7 +63,7 @@
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
                 android:padding="10dp"
-                android:src="@drawable/ic_tab_wall"
+                android:src="@drawable/ic_tab_icon"
                 android:tint="#868A94" />
 
             <TextView
@@ -72,7 +72,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:includeFontPadding="false"
-                android:text="@string/tab_wall"
+                android:text="@string/tab_icon"
                 android:textColor="@color/ink_2"
                 android:textSize="10sp" />
         </LinearLayout>
@@ -92,7 +92,7 @@
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
                 android:padding="10dp"
-                android:src="@drawable/ic_tab_sound"
+                android:src="@drawable/ic_tab_wall"
                 android:tint="#868A94" />
 
             <TextView
@@ -101,7 +101,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:includeFontPadding="false"
-                android:text="@string/tab_sound"
+                android:text="@string/tab_wall"
                 android:textColor="@color/ink_2"
                 android:textSize="10sp" />
         </LinearLayout>
@@ -121,11 +121,40 @@
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
                 android:padding="10dp"
-                android:src="@drawable/ic_tab_me"
+                android:src="@drawable/ic_tab_sound"
                 android:tint="#868A94" />
 
             <TextView
                 android:id="@+id/tabLabel3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:includeFontPadding="false"
+                android:text="@string/tab_sound"
+                android:textColor="@color/ink_2"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab4"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/tabIcon4"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_tab_off"
+                android:contentDescription="@null"
+                android:padding="10dp"
+                android:src="@drawable/ic_tab_me"
+                android:tint="#868A94" />
+
+            <TextView
+                android:id="@+id/tabLabel4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"

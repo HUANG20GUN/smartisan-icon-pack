@@ -38,11 +38,11 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_gravity="end"
-                android:background="@drawable/bg_orange_circle"
+                android:background="@drawable/bg_white_circle"
                 android:contentDescription="@string/sound_import"
                 android:padding="11dp"
                 android:src="@drawable/ic_plus"
-                android:tint="@color/white" />
+                android:tint="@color/ink_2" />
         </FrameLayout>
 
         <HorizontalScrollView

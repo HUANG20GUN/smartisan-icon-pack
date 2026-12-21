@@ -1,0 +1,434 @@
+package com.smartisan.icont;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.DialogInterface;
+import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.LruCache;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.GridView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 图标页：把 assets 里的三份映射合并成一份图标清单，按应用名 / 包名搜索，点开看大图。
+ * 这一页只做搜索和预览，不提供一键应用、不跳启动器设置。
+ */
+public class IconActivity extends Activity {
+
+    /** 网格里每格解码到的最大边长；源图 192px，144 刚好够 48dp 在 3x 屏上清晰 */
+    private static final int GRID_PX = 144;
+    /** 预览大图用满源图，128dp 在 3x 屏上约 384px，靠缩放显示 */
+    private static final int PREVIEW_PX = 192;
+
+    private static final class Item {
+        String draw;    // drawable 名，如 icon_qq
+        int resId;      // 预先查好的资源 id，getView 里不再查
+        String name;    // 显示名：aliases 应用名 > generic 中文名 > 包名
+        String pkg;     // 第一个包名，可能为空
+        String search;  // 该图标下全部应用名 + 全部包名，小写，供搜索匹配
+    }
+
+    private GridView grid;
+    private EditText search;
+    private TextView empty;
+    private TextView count;
+
+    private final List<Item> all = new ArrayList<Item>();
+    private final List<Item> show = new ArrayList<Item>();
+
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private IconAdapter adapter;
+
+    /** 图标位图缓存，按 1/8 堆内存算；键带尺寸后缀，网格和预览不会互相顶掉 */
+    private final LruCache<String, Bitmap> cache =
+            new LruCache<String, Bitmap>(Math.max(8, (int) (Runtime.getRuntime().maxMemory() / 1024 / 8))) {
+                @Override protected int sizeOf(String key, Bitmap b) {
+                    return b == null ? 1 : Math.max(1, b.getByteCount() / 1024);
+                }
+            };
+
+    private int seq;
+    private boolean ready;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        setContentView(R.layout.activity_icon);
+        Ui.bars(this);
+        Ui.applyFont(this, findViewById(R.id.root));
+        Ui.tabs(this, 1);
+
+        grid = (GridView) findViewById(R.id.gvIcons);
+        search = (EditText) findViewById(R.id.etIconSearch);
+        empty = (TextView) findViewById(R.id.tvIconEmpty);
+        count = (TextView) findViewById(R.id.tvIconCount);
+
+        adapter = new IconAdapter();
+        grid.setAdapter(adapter);
+        grid.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+            @Override public void onItemClick(android.widget.AdapterView<?> p, View v, int position, long id) {
+                if (position >= 0 && position < show.size()) preview(show.get(position));
+            }
+        });
+
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { filter(s.toString()); }
+            @Override public void afterTextChanged(Editable s) { }
+        });
+
+        load();
+    }
+
+    // ---------------- 数据：三份映射取并集 ----------------
+
+    private void load() {
+        Thumbs.POOL.execute(new Runnable() {
+            @Override public void run() {
+                Map<String, String> alias = new HashMap<String, String>();          // drawable -> 应用名
+                Map<String, String> generic = new HashMap<String, String>();        // drawable -> 中文名
+                Map<String, String> firstPkg = new HashMap<String, String>();       // drawable -> 第一个包名
+                Map<String, Set<String>> names = new HashMap<String, Set<String>>(); // drawable -> 全部名称
+                Map<String, Set<String>> pkgs = new HashMap<String, Set<String>>();  // drawable -> 全部包名
+
+                // aliases.txt：应用名 <Tab> icon_xxx（同一图标可能有多条别名）
+                read("aliases.txt", new Line() {
+                    @Override public void on(String[] f) {
+                        if (f.length < 2) return;
+                        String draw = f[1].trim();
+                        String name = f[0].trim();
+                        if (draw.length() == 0 || name.length() == 0) return;
+                        if (!alias.containsKey(draw)) alias.put(draw, name);
+                        set(names, draw).add(name);
+                    }
+                });
+
+                // generic.txt：icon_xxx <Tab> system <Tab> 中文名
+                read("generic.txt", new Line() {
+                    @Override public void on(String[] f) {
+                        if (f.length < 3) return;
+                        String draw = f[0].trim();
+                        String name = f[2].trim();
+                        if (draw.length() == 0 || name.length() == 0) return;
+                        if (!generic.containsKey(draw)) generic.put(draw, name);
+                        set(names, draw).add(name);
+                    }
+                });
+
+                // iconmap.txt：包名 <Tab> icon_xxx（同一图标会被很多包名共用）
+                read("iconmap.txt", new Line() {
+                    @Override public void on(String[] f) {
+                        if (f.length < 2) return;
+                        String pkg = f[0].trim();
+                        String draw = f[1].trim();
+                        if (pkg.length() == 0 || draw.length() == 0) return;
+                        if (!firstPkg.containsKey(draw)) firstPkg.put(draw, pkg);
+                        set(pkgs, draw).add(pkg);
+                    }
+                });
+
+                // 清单本身决定展示范围：R.drawable 里所有 icon_* 都在，
+                // 三份 txt 只负责往上补名字和包名，没被映射到的图标也会以资源名出现
+                List<Item> list = new ArrayList<Item>(2200);
+                for (java.lang.reflect.Field f : R.drawable.class.getFields()) {
+                    String draw = f.getName();
+                    if (!draw.startsWith("icon_")) continue;
+                    int rid;
+                    try {
+                        rid = f.getInt(null);
+                    } catch (Exception e) {
+                        continue;
+                    }
+                    if (rid == 0) continue;   // 查不到资源就不建条目，列表里不会出现空格子
+
+                    Item it = new Item();
+                    it.draw = draw;
+                    it.resId = rid;
+                    it.pkg = firstPkg.get(draw);
+                    if (alias.containsKey(draw)) {
+                        it.name = alias.get(draw);
+                    } else if (generic.containsKey(draw)) {
+                        it.name = generic.get(draw);
+                    } else if (it.pkg != null) {
+                        it.name = it.pkg;
+                    } else {
+                        it.name = draw;
+                    }
+
+                    StringBuilder sb = new StringBuilder(draw).append('\n');
+                    Set<String> ns = names.get(draw);
+                    if (ns != null) for (String n : ns) sb.append(n).append('\n');
+                    Set<String> ps = pkgs.get(draw);
+                    if (ps != null) for (String p : ps) sb.append(p).append('\n');
+                    it.search = sb.toString().toLowerCase();
+
+                    list.add(it);
+                }
+
+                Collections.sort(list, new Comparator<Item>() {
+                    @Override public int compare(Item a, Item b) {
+                        return a.name.compareToIgnoreCase(b.name);
+                    }
+                });
+
+                final List<Item> done = list;
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        all.clear();
+                        all.addAll(done);
+                        ready = true;
+                        count.setText(getString(R.string.icon_total, all.size()));
+                        filter(search.getText().toString());
+                    }
+                });
+            }
+        });
+    }
+
+    private static Set<String> set(Map<String, Set<String>> m, String k) {
+        Set<String> s = m.get(k);
+        if (s == null) {
+            s = new HashSet<String>();
+            m.put(k, s);
+        }
+        return s;
+    }
+
+    private interface Line {
+        void on(String[] f);
+    }
+
+    private void read(String asset, Line line) {
+        InputStream in = null;
+        try {
+            in = getAssets().open(asset);
+            BufferedReader br = new BufferedReader(new InputStreamReader(in, "UTF-8"));
+            String s;
+            while ((s = br.readLine()) != null) {
+                if (s.length() == 0) continue;
+                line.on(s.split("\t"));
+            }
+            br.close();
+        } catch (Exception ignored) {
+            // 某个清单缺失时只影响那一部分，不打断整页
+        } finally {
+            try { if (in != null) in.close(); } catch (Exception ignored) { }
+        }
+    }
+
+    // ---------------- 搜索：后台过滤，旧结果不许盖新结果 ----------------
+
+    private void filter(final String keyword) {
+        if (!ready) return;   // 数据还没装好，先把输入攒着，装好后统一过滤一次
+        final int my = ++seq;
+        Thumbs.POOL.execute(new Runnable() {
+            @Override public void run() {
+                String kw = keyword.trim().toLowerCase();
+                final List<Item> out = new ArrayList<Item>();
+                for (Item it : all) {
+                    if (kw.length() == 0 || it.search.contains(kw)) out.add(it);
+                }
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (my != seq) return;   // 已经又输入了新内容，这次结果作废
+                        show.clear();
+                        show.addAll(out);
+                        adapter.notifyDataSetChanged();
+                        boolean none = show.isEmpty();
+                        empty.setVisibility(none ? View.VISIBLE : View.GONE);
+                        grid.setVisibility(none ? View.GONE : View.VISIBLE);
+                    }
+                });
+            }
+        });
+    }
+
+    // ---------------- 解码：后台降采样，主线程淡入 ----------------
+
+    private static Bitmap decode(Resources r, int rid, int target) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeResource(r, rid, o);
+        int size = Math.max(o.outWidth, o.outHeight);
+        int sample = 1;
+        while (size / (sample * 2) >= target) sample *= 2;
+        BitmapFactory.Options o2 = new BitmapFactory.Options();
+        o2.inSampleSize = sample;
+        Bitmap b;
+        try {
+            b = BitmapFactory.decodeResource(r, rid, o2);
+        } catch (OutOfMemoryError e) {
+            b = null;
+        }
+        return b;
+    }
+
+    /** 后台解码一张图，回到主线程时用 tag 校验，格子被复用就把结果丢掉 */
+    private void load(final ImageView view, final int rid, final String key, final int target) {
+        view.setTag(key);
+        Bitmap hit = cache.get(key);
+        if (hit != null) {
+            view.setImageBitmap(hit);
+            view.setAlpha(1f);
+            return;
+        }
+        view.setImageDrawable(null);
+        view.setAlpha(0f);
+        Thumbs.POOL.execute(new Runnable() {
+            @Override public void run() {
+                // 排队期间格子可能已经被滑走、换成别的图标，这时候再解码纯属浪费
+                if (!key.equals(view.getTag())) return;
+                final Bitmap b = decode(getResources(), rid, target);
+                if (b != null) cache.put(key, b);
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (b == null) return;
+                        if (!key.equals(view.getTag())) return;
+                        view.setImageBitmap(b);
+                        view.animate().cancel();
+                        view.animate().alpha(1f).setDuration(140).start();
+                    }
+                });
+            }
+        });
+    }
+
+    // ---------------- 预览：白卡居中，点空白关闭 ----------------
+
+    private void preview(final Item it) {
+        final Dialog dlg = new Dialog(this, android.R.style.Theme_Translucent_NoTitleBar);
+        dlg.setCanceledOnTouchOutside(false);
+
+        final FrameLayout root = new FrameLayout(this);
+        final ColorDrawable dim = new ColorDrawable(0x59000000);
+        dim.setAlpha(0);
+        root.setBackground(dim);
+
+        final LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = Ui.dp(this, 22);
+        card.setPadding(pad, Ui.dp(this, 24), pad, Ui.dp(this, 22));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.WHITE);
+        bg.setCornerRadius(Ui.dp(this, 20));
+        card.setBackground(bg);
+        card.setClickable(true);   // 卡片自己吃掉点击，只有点空白才关
+
+        final ImageView pic = new ImageView(this);
+        card.addView(pic, new LinearLayout.LayoutParams(Ui.dp(this, 128), Ui.dp(this, 128)));
+
+        TextView name = new TextView(this);
+        name.setText(it.name);
+        name.setTextSize(17f);
+        name.setTextColor(getResources().getColor(R.color.ink));
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        np.topMargin = Ui.dp(this, 14);
+        card.addView(name, np);
+
+        if (it.pkg != null) {
+            TextView pkg = new TextView(this);
+            pkg.setText(it.pkg);
+            pkg.setTextSize(12.5f);
+            pkg.setTextColor(getResources().getColor(R.color.ink_3));
+            pkg.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            pp.topMargin = Ui.dp(this, 6);
+            card.addView(pkg, pp);
+        }
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER;
+        lp.leftMargin = Ui.dp(this, 34);
+        lp.rightMargin = Ui.dp(this, 34);
+        root.addView(card, lp);
+
+        root.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.dismissCard(dlg, root, card); }
+        });
+        dlg.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            @Override public boolean onKey(DialogInterface d, int code, KeyEvent e) {
+                if (code == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_UP) {
+                    Ui.dismissCard(dlg, root, card);
+                    return true;
+                }
+                return false;
+            }
+        });
+
+        dlg.setContentView(root);
+        Ui.present(this, dlg, root, card);
+
+        load(pic, it.resId, it.draw + "@" + PREVIEW_PX, PREVIEW_PX);
+    }
+
+    // ---------------- 网格 ----------------
+
+    private final class IconAdapter extends BaseAdapter {
+
+        final LayoutInflater inflater = LayoutInflater.from(IconActivity.this);
+
+        @Override public int getCount() { return show.size(); }
+        @Override public Object getItem(int position) { return show.get(position); }
+        @Override public long getItemId(int position) { return position; }
+
+        @Override public View getView(int position, View convert, ViewGroup parent) {
+            Holder h;
+            if (convert == null) {
+                convert = inflater.inflate(R.layout.item_icon_grid, parent, false);
+                h = new Holder();
+                h.pic = (ImageView) convert.findViewById(R.id.item_icon_img);
+                h.text = (TextView) convert.findViewById(R.id.item_icon_text);
+                convert.setTag(h);
+            } else {
+                h = (Holder) convert.getTag();
+            }
+            Item it = show.get(position);
+            h.text.setText(it.name);
+            load(h.pic, it.resId, it.draw + "@" + GRID_PX, GRID_PX);
+            return convert;
+        }
+    }
+
+    private static final class Holder {
+        ImageView pic;
+        TextView text;
+    }
+}

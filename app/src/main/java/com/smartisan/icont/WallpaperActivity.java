@@ -29,6 +29,7 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +46,7 @@ public class WallpaperActivity extends Activity {
     /** 在线图源：{接口 source 值, 界面显示名, 中文注释}，source 为 null 表示全部；注释为空则不加 */
     private static final String[][] ONLINE_CATS = {
             {null, "全部", ""},
-            {"Smartisan", "Smartisan", "锤子官方"},
+            {"Smartisan", "锤子官方", "官方壁纸"},
             {"纹理与材质壁纸", "纹理与材质", "官方质感"},
             {"壁纸摄影大赛精选", "摄影大赛", "获奖作品"},
             {"Unsplash", "Unsplash", "海量风光"},
@@ -138,7 +139,7 @@ public class WallpaperActivity extends Activity {
         Ui.bars(this);
         // 顶栏不再额外垫状态栏高度：内容本来就排在状态栏下面，再加一次会多出一截空白
         Ui.applyFont(this, findViewById(R.id.root));
-        Ui.tabs(this, 1);
+        Ui.tabs(this, 2);
         localCat = keepCat;
         buildLocalChips();
         buildOnlineTabs();
@@ -342,6 +343,38 @@ public class WallpaperActivity extends Activity {
         return source == null ? "全部" : source;
     }
 
+    /** 秒级时间戳转中文日期，接口没有中文名的壁纸，至少把发布时间说清楚 */
+    private static String fmtDate(String sec) {
+        try {
+            long t = Long.parseLong(sec.trim()) * 1000L;
+            if (t <= 0) return "";
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(t);
+            return c.get(Calendar.YEAR) + "年" + (c.get(Calendar.MONTH) + 1) + "月"
+                    + c.get(Calendar.DAY_OF_MONTH) + "日";
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /**
+     * 图源的中文说明：官方接口不提供单张壁纸的中文名，这里按图源给出中文出处，
+     * 让每张在线壁纸的副标题至少是一句能看懂的中文，而不是一串英文用户名。
+     */
+    private static String onlineNote(String source) {
+        if (source == null || source.length() == 0) return "锤子官方壁纸接口汇总";
+        if ("Smartisan".equals(source)) return "Smartisan OS 官方壁纸";
+        if ("纹理与材质壁纸".equals(source)) return "Smartisan OS 纹理与材质系列";
+        if ("壁纸摄影大赛精选".equals(source)) return "锤子壁纸摄影大赛获奖作品";
+        if ("Unsplash".equals(source)) return "Unsplash 免费图库摄影作品";
+        if ("Pexels".equals(source)) return "Pexels 免费图库摄影作品";
+        if ("Fancycrave".equals(source)) return "Fancycrave 生活文艺图集";
+        if ("Magdeleine".equals(source)) return "Magdeleine 文艺图集";
+        if ("Snapwiresnaps".equals(source)) return "Snapwiresnaps 纪实摄影";
+        if ("Memento".equals(source)) return "Memento 珍藏图集";
+        return source;
+    }
+
     private void selectOnlineCat(String source) {
         if (online) onlinePos.put(bucketKey(onlineCat), grid.getFirstVisiblePosition());
         onlineCat = source;
@@ -498,9 +531,30 @@ public class WallpaperActivity extends Activity {
                             w.url = url;
                             w.key = url.substring(url.lastIndexOf('/') + 1);
                             String src = it.optString("source");
-                            String author = it.optString("author");
-                            w.title = src;
-                            w.meta = author.isEmpty() ? "" : "by " + author;
+                            String author = it.optString("author").trim();
+                            String apiTitle = it.optString("title").trim();
+                            if (apiTitle.isEmpty()) apiTitle = it.optString("sub_title").trim();
+                            String label = src.isEmpty() ? "在线壁纸" : onlineLabel(src);
+                            String when = fmtDate(it.optString("created_time"));
+
+                            // 接口现在 title / sub_title 恒为空，只有图源（整页同值）和作者（逐张不同），
+                            // 所以：官方一旦补了中文标题就用它；没有就用「中文图源 · 作者」，作者也没有就只留图源
+                            if (!apiTitle.isEmpty()) {
+                                w.title = apiTitle;
+                            } else if (!author.isEmpty()) {
+                                w.title = label + " · " + author;
+                            } else {
+                                w.title = label;
+                            }
+
+                            // 预览页副标题：中文出处 + 摄影者 + 尺寸 + 发布时间
+                            StringBuilder meta = new StringBuilder(onlineNote(src));
+                            if (!author.isEmpty()) meta.append(" · 摄影 ").append(author);
+                            String pw = it.optString("width").trim();
+                            String ph = it.optString("height").trim();
+                            if (!pw.isEmpty() && !ph.isEmpty()) meta.append(" · ").append(pw).append(" × ").append(ph);
+                            if (!when.isEmpty()) meta.append(" · ").append(when);
+                            w.meta = meta.toString();
                             got.add(w);
                             nextId = it.optString("id", nextId);
                         }

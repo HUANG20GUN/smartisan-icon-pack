@@ -12,7 +12,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$APP_DIR"
 
-OUT="细红线_v2.8.5.apk"
+OUT="锤子图标包_v2.9.0.apk"
 KS="keystore/smartisan.jks"          # 永久保存，切勿删除，否则签名变更后无法覆盖安装
 KS_PASS="smartisan2026"
 
@@ -28,7 +28,7 @@ echo "[2/7] 链接资源 + 生成 R.java…"
   --manifest app/src/main/AndroidManifest.xml \
   --java build/gen \
   --min-sdk-version 24 --target-sdk-version 33 \
-  --version-code 47 --version-name 2.8.5 \
+  --version-code 51 --version-name 2.9.0 \
   build/res.zip
 
 echo "[3/7] 编译 Java…"

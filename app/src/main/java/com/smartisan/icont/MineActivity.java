@@ -16,7 +16,7 @@ public class MineActivity extends Activity implements View.OnClickListener {
 
         Ui.bars(this);
         Ui.applyFont(this, findViewById(R.id.root));
-        Ui.tabs(this, 3);
+        Ui.tabs(this, 4);
 
         try {
             ((TextView) findViewById(R.id.mineVersion)).setText(

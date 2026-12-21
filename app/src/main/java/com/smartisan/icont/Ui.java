@@ -30,11 +30,11 @@ import android.widget.TextView;
  */
 final class Ui {
 
-    private static final int[] TAB_ROOT = {R.id.tab0, R.id.tab1, R.id.tab2, R.id.tab3};
-    private static final int[] TAB_ICON = {R.id.tabIcon0, R.id.tabIcon1, R.id.tabIcon2, R.id.tabIcon3};
-    private static final int[] TAB_LABEL = {R.id.tabLabel0, R.id.tabLabel1, R.id.tabLabel2, R.id.tabLabel3};
+    private static final int[] TAB_ROOT = {R.id.tab0, R.id.tab1, R.id.tab2, R.id.tab3, R.id.tab4};
+    private static final int[] TAB_ICON = {R.id.tabIcon0, R.id.tabIcon1, R.id.tabIcon2, R.id.tabIcon3, R.id.tabIcon4};
+    private static final int[] TAB_LABEL = {R.id.tabLabel0, R.id.tabLabel1, R.id.tabLabel2, R.id.tabLabel3, R.id.tabLabel4};
     private static final Class<?>[] TAB_TARGET = {
-            MainActivity.class, WallpaperActivity.class, SoundActivity.class, MineActivity.class};
+            MainActivity.class, IconActivity.class, WallpaperActivity.class, SoundActivity.class, MineActivity.class};
     private static final int OFF_COLOR = Color.parseColor("#868A94");
     private static final int ON_COLOR = Color.parseColor("#5F636C");
 

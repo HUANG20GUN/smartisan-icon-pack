@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.smartisan.icont"
-    android:versionCode="47"
-    android:versionName="2.8.5">
+    android:versionCode="51"
+    android:versionName="2.9.0">
 
     <queries>
         <intent>
@@ -32,6 +32,13 @@
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
             android:theme="@style/Theme.SmartisanT" />
+
+        <activity
+            android:name=".IconActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:theme="@style/Theme.SmartisanT"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <activity
             android:name=".WallpaperActivity"
