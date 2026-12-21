@@ -2,7 +2,7 @@
 
 锤子科技（Smartisan OS）风格的 Android 图标包，同时内置壁纸库与原厂铃声库。
 界面配色与拟物细节致敬罗永浩细红线公司的「且听」听库与 Smartisan OS。
-仓库名：锤子图标包 + 壁纸 + 铃声（GitHub 只允许 ASCII，仓库地址用 `hammer-icon-pack`）
+仓库名：锤子图标包 + 壁纸 + 铃声（GitHub 只允许 ASCII，仓库地址用 `smartisan-icon-pack`）
 应用内显示名：**细红线**（桌面图标、首页标题、关于页都是「细红线」）
 包名 `com.smartisan.icont`（沿用旧包名，可直接覆盖升级），minSdk 24 / Android 7.0+，targetSdk 33。
 
@@ -16,7 +16,7 @@
 
 ## 下载安装包
 
-不用编译，直接到 [Releases](https://github.com/HUANG20GUN/hammer-icon-pack/releases) 下载最新 APK，
+不用编译，直接到 [Releases](https://github.com/HUANG20GUN/smartisan-icon-pack/releases) 下载最新 APK，
 允许安装未知来源后覆盖安装即可（同签名，数据不丢）。
 
 ## 版本
