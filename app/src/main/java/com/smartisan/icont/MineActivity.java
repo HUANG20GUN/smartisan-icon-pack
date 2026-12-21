@@ -9,6 +9,10 @@ import android.widget.TextView;
 /** 「我的」：应用信息、启用方法、素材来源、更新记录 */
 public class MineActivity extends Activity implements View.OnClickListener {
 
+    /** 后台悄悄查到的可用更新，点「检查更新」时直接弹卡，不必再等网络 */
+    private Updater.Release pending;
+    private boolean checking;
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -31,11 +35,17 @@ public class MineActivity extends Activity implements View.OnClickListener {
         findViewById(R.id.rowGuide).setOnClickListener(this);
         findViewById(R.id.rowSource).setOnClickListener(this);
         findViewById(R.id.rowChangelog).setOnClickListener(this);
+        findViewById(R.id.rowUpdate).setOnClickListener(this);
         // 白卡里的文字行：按下浮出一层浅灰，不用缩放
         ((PressLinear) findViewById(R.id.rowFont)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowGuide)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowSource)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowChangelog)).setHighlight(true);
+        ((PressLinear) findViewById(R.id.rowUpdate)).setHighlight(true);
+
+        ((TextView) findViewById(R.id.updateValue)).setText(
+                getString(R.string.update_current, Updater.currentVersion(this)));
+        silentCheck();
     }
 
     @Override
@@ -50,6 +60,8 @@ public class MineActivity extends Activity implements View.OnClickListener {
             openDoc("about.md", getString(R.string.mine_source));
         } else if (id == R.id.rowChangelog) {
             openDoc("readme.md", getString(R.string.mine_changelog));
+        } else if (id == R.id.rowUpdate) {
+            checkUpdate(true);
         }
     }
 
@@ -65,6 +77,56 @@ public class MineActivity extends Activity implements View.OnClickListener {
                         recreate();
                     }
                 });
+    }
+
+    /** 进页面时悄悄查一次：有新版只改右侧文字，不打扰 */
+    private void silentCheck() {
+        Updater.check(new Updater.OnCheck() {
+            @Override public void done(Updater.Release r, String error) {
+                if (isFinishing()) return;
+                if (r != null && Updater.newer(r.version(), Updater.currentVersion(MineActivity.this))) {
+                    pending = r;
+                    value().setText(getString(R.string.update_available, r.tag));
+                }
+            }
+        });
+    }
+
+    /** 主动检查：有新版弹卡，没有就提示一下；已经查到的直接弹，不再请求 */
+    private void checkUpdate(boolean manual) {
+        if (checking) return;
+        if (pending != null) {
+            UpdateCard.show(this, pending);
+            return;
+        }
+        checking = true;
+        final TextView v = value();
+        if (manual) v.setText(R.string.update_checking);
+        Updater.check(new Updater.OnCheck() {
+            @Override public void done(Updater.Release r, String error) {
+                checking = false;
+                if (isFinishing()) return;
+                if (r == null) {
+                    v.setText(R.string.update_fail);
+                    Ui.toast(MineActivity.this, getString(R.string.update_fail) + "：" + error);
+                    return;
+                }
+                if (Updater.newer(r.version(), Updater.currentVersion(MineActivity.this))) {
+                    pending = r;
+                    v.setText(getString(R.string.update_available, r.tag));
+                    UpdateCard.show(MineActivity.this, r);
+                } else {
+                    pending = null;
+                    v.setText(R.string.update_latest);
+                    Ui.toast(MineActivity.this, getString(R.string.update_latest)
+                            + " · v" + Updater.currentVersion(MineActivity.this));
+                }
+            }
+        });
+    }
+
+    private TextView value() {
+        return (TextView) findViewById(R.id.updateValue);
     }
 
     private void openDoc(String asset, String title) {

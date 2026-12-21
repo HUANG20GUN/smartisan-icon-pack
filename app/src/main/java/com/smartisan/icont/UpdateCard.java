@@ -1,0 +1,198 @@
+package com.smartisan.icont;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.DialogInterface;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.File;
+
+/**
+ * 「发现新版本」卡片：版本号、更新说明、一个橙色按钮（下载 → 点击安装）。
+ * 复用 Ui 的 present / dismissCard，动画与其它底部卡片一致，不新增布局文件。
+ */
+final class UpdateCard {
+
+    private UpdateCard() {}
+
+    static void show(final Activity a, final Updater.Release r) {
+        final Dialog dlg = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
+        dlg.setCanceledOnTouchOutside(false);
+
+        final FrameLayout root = new FrameLayout(a);
+        final ColorDrawable dim = new ColorDrawable(0x59000000);
+        dim.setAlpha(0);
+        root.setBackground(dim);
+
+        final LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Ui.dp(a, 22), Ui.dp(a, 22), Ui.dp(a, 22), Ui.dp(a, 20));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.WHITE);
+        bg.setCornerRadius(Ui.dp(a, 20));
+        card.setBackground(bg);
+        card.setClickable(true);
+
+        TextView title = new TextView(a);
+        title.setText(a.getString(R.string.update_title,
+                r.tag.length() > 0 ? r.tag : r.version()));
+        title.setTextSize(17f);
+        title.setTextColor(a.getResources().getColor(R.color.ink));
+        title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        card.addView(title);
+
+        TextView sub = new TextView(a);
+        sub.setText(a.getString(R.string.update_current, Updater.currentVersion(a))
+                + (r.size > 0 ? " · " + sizeText(r.size) : ""));
+        sub.setTextSize(12f);
+        sub.setTextColor(a.getResources().getColor(R.color.ink_3));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sp.topMargin = Ui.dp(a, 6);
+        card.addView(sub, sp);
+
+        String notes = clean(r.notes);
+        if (notes.length() > 0) {
+            TextView body = new TextView(a);
+            body.setText(notes);
+            body.setTextSize(13.5f);
+            body.setTextColor(a.getResources().getColor(R.color.ink_2));
+            body.setLineSpacing(Ui.dp(a, 5), 1f);
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            bp.topMargin = Ui.dp(a, 12);
+            card.addView(body, bp);
+        }
+
+        final TextView go = new TextView(a);
+        go.setText(a.getString(R.string.update_download));
+        go.setTextSize(14f);
+        go.setTextColor(Color.WHITE);
+        go.setGravity(Gravity.CENTER);
+        go.setBackgroundResource(R.drawable.bg_orange_pill);
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 44));
+        gp.topMargin = Ui.dp(a, 18);
+        card.addView(go, gp);
+        PressFx.attach(go, 0.97f, 1f);
+
+        TextView later = new TextView(a);
+        later.setText(a.getString(R.string.update_later));
+        later.setTextSize(14f);
+        later.setTextColor(a.getResources().getColor(R.color.ink_2));
+        later.setGravity(Gravity.CENTER);
+        later.setBackgroundResource(R.drawable.bg_btn_ghost);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 44));
+        lp2.topMargin = Ui.dp(a, 10);
+        card.addView(later, lp2);
+        PressFx.attach(later, 0.97f, 1f);
+        later.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.dismissCard(dlg, root, card); }
+        });
+
+        go.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (downloading) return;
+                if (apk != null && apk.exists()) {
+                    Ui.dismissCard(dlg, root, card);
+                    Updater.install(a, apk);
+                    return;
+                }
+                downloading = true;
+                go.setText(a.getString(R.string.update_downloading, 0));
+                go.setAlpha(0.6f);
+                Updater.download(a, r.apkUrl, "xihongxian-" + r.version() + ".apk",
+                        new Updater.OnProgress() {
+                            @Override public void progress(int percent) {
+                                if (!dlg.isShowing()) return;
+                                go.setText(a.getString(R.string.update_downloading, percent));
+                            }
+                        },
+                        new Updater.OnDownload() {
+                            @Override public void done(File file, String error) {
+                                downloading = false;
+                                go.setAlpha(1f);
+                                if (!dlg.isShowing()) return;
+                                if (file == null) {
+                                    go.setText(a.getString(R.string.update_download));
+                                    Ui.toast(a, a.getString(R.string.update_dl_fail));
+                                    return;
+                                }
+                                apk = file;
+                                go.setText(a.getString(R.string.update_install));
+                            }
+                        });
+            }
+        });
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.BOTTOM;
+        lp.leftMargin = Ui.dp(a, 12);
+        lp.rightMargin = Ui.dp(a, 12);
+        lp.bottomMargin = Ui.dp(a, 12);
+        root.addView(card, lp);
+        root.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.dismissCard(dlg, root, card); }
+        });
+        dlg.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            @Override public boolean onKey(DialogInterface d, int code, KeyEvent e) {
+                if (code == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_UP) {
+                    Ui.dismissCard(dlg, root, card);
+                    return true;
+                }
+                return false;
+            }
+        });
+
+        dlg.setContentView(root);
+        Ui.present(a, dlg, root, card);
+
+        // 卡片关掉还没下完，就把这次下载留到下次（文件在 .part，不占显示）
+        dlg.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override public void onDismiss(DialogInterface d) { downloading = false; }
+        });
+    }
+
+    private static boolean downloading;
+    private static File apk;
+
+    private static String sizeText(long bytes) {
+        if (bytes >= 1024L * 1024L) {
+            return String.format(java.util.Locale.US, "%.1f MB", bytes / 1048576.0);
+        }
+        return (bytes / 1024L) + " KB";
+    }
+
+    /** 更新说明去掉 Markdown 记号，压到 6 行以内 */
+    private static String clean(String notes) {
+        if (notes == null) return "";
+        StringBuilder sb = new StringBuilder();
+        String[] lines = notes.replace("\r", "").split("\n");
+        int used = 0;
+        for (String line : lines) {
+            String s = line.trim();
+            if (s.length() == 0) continue;
+            s = s.replaceAll("^#+\\s*", "").replaceAll("^[-*]\\s*", "· ");
+            s = s.replace("**", "").replace("`", "");
+            if (used > 0) sb.append("\n");
+            sb.append(s);
+            used++;
+            if (used >= 6) break;
+        }
+        String out = sb.toString();
+        return out.length() > 320 ? out.substring(0, 320) + "…" : out;
+    }
+}
