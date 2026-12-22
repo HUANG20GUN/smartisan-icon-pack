@@ -523,6 +523,7 @@ public class SoundActivity extends Activity {
             RingtoneManager.setActualDefaultRingtoneUri(this, type, uri);
             String what = type == RingtoneManager.TYPE_RINGTONE ? "来电铃声"
                     : type == RingtoneManager.TYPE_NOTIFICATION ? "通知音" : "闹钟铃声";
+            Ui.tap(this);
             Ui.toast(this, "已设为" + what);
         } catch (Exception e) {
             Ui.toast(this, "设置失败：" + e.getMessage());

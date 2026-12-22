@@ -40,8 +40,9 @@
 
             <EditText
                 android:id="@+id/etIconSearch"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
+                android:layout_weight="1"
                 android:background="@android:color/transparent"
                 android:hint="@string/icon_search_hint"
                 android:includeFontPadding="false"
@@ -52,6 +53,17 @@
                 android:textColor="@color/ink"
                 android:textColorHint="@color/ink_3"
                 android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/ivIconClear"
+                android:layout_width="28dp"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="✕"
+                android:textColor="@color/ink_3"
+                android:textSize="13sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <TextView

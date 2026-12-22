@@ -118,6 +118,11 @@ public class WallpaperActivity extends Activity {
         ui = new Handler(Looper.getMainLooper());
         cacheDir = new File(getCacheDir(), "wm");
         if (!cacheDir.exists()) cacheDir.mkdirs();
+        // 顺手把在线图缓存压回 200MB 以内，删的是最久没用过的那些；
+        // 放后台跑，目录里文件多的时候别拖慢首屏
+        Thumbs.POOL.execute(new Runnable() {
+            @Override public void run() { WmCache.trim(WallpaperActivity.this); }
+        });
         thumbPx = dp(170);
 
         grid = (GridView) findViewById(R.id.wmGrid);
@@ -397,11 +402,24 @@ public class WallpaperActivity extends Activity {
     /** 在线状态的提示：只有在线时才显示这一行 */
     private void setHint(String text) {
         hint.setText(text);
+        hint.setTextColor(getResources().getColor(R.color.ink_3));
+        hint.setVisibility(View.VISIBLE);
+    }
+
+    /** 失败时的入口：文字转砖橙，明确告诉用户这一行能点 */
+    private void setRetryHint(String text) {
+        hint.setText(text);
+        hint.setTextColor(getResources().getColor(R.color.brick));
         hint.setVisibility(View.VISIBLE);
     }
 
     private void updateOnlineHint(int n) {
         String label = onlineCat == null ? "全部图源" : onlineLabel(onlineCat);
+        if (n == 0) {
+            // 接口通了但一张都没有：说清楚是空的，别写成「已加载 0 张，下滑继续加载」
+            setHint(label + " · 这里暂时没有可用的图，换个图源看看");
+            return;
+        }
         setHint(label + " · 已加载 " + n + " 张，下滑继续加载");
     }
 
@@ -570,7 +588,7 @@ public class WallpaperActivity extends Activity {
                         loadingBucket.remove(bucket);
                         if (result == null) {
                             if (online && bucket.equals(bucketKey(onlineCat))) {
-                                setHint("连不上壁纸服务器，点这里重试");
+                                setRetryHint("连不上壁纸服务器，点这里重试");
                             }
                             return;
                         }
@@ -682,7 +700,10 @@ public class WallpaperActivity extends Activity {
                     } else {
                         String thumbUrl = w.url + "?x-oss-process=image/resize,w_320";
                         File f = new File(cacheDir, w.key + ".s");
-                        if (!f.exists() || f.length() < 1024) download(thumbUrl, f);
+                        if (!f.exists() || f.length() < 1024) {
+                            download(thumbUrl, f);
+                            WmCache.trim(WallpaperActivity.this);
+                        }
                         bmp = Thumbs.decode(Thumbs.readAll(new java.io.FileInputStream(f)), thumbPx);
                     }
                 } catch (Exception e) {
@@ -724,11 +745,11 @@ public class WallpaperActivity extends Activity {
                         new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{old, nd});
                 td.setCrossFadeEnabled(false);
                 iv.setImageDrawable(td);
-                td.startTransition(280);
+                td.startTransition(Ui.FADE_MS);
             } else {
                 iv.setAlpha(0f);
                 iv.setImageDrawable(nd);
-                iv.animate().alpha(1f).setDuration(260).setInterpolator(Fx.EASE).start();
+                iv.animate().alpha(1f).setDuration(Ui.FADE_MS).setInterpolator(Fx.EASE).start();
             }
         }
     }

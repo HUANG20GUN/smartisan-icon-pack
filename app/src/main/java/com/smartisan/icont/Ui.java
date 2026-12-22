@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -35,6 +36,18 @@ final class Ui {
     private static final int[] TAB_LABEL = {R.id.tabLabel0, R.id.tabLabel1, R.id.tabLabel2, R.id.tabLabel3, R.id.tabLabel4};
     private static final Class<?>[] TAB_TARGET = {
             MainActivity.class, IconActivity.class, WallpaperActivity.class, SoundActivity.class, MineActivity.class};
+    // ---------------- 动画：全应用统一的一组时长，各处引用，不再各写各的数字 ----------------
+    /** 图片解码完成后的淡入 */
+    static final int FADE_MS = 200;
+    /** 底部卡片滑上来 / 滑下去 */
+    static final int CARD_IN_MS = 340;
+    static final int CARD_OUT_MS = 220;
+    /** 遮罩淡入淡出 */
+    static final int SCRIM_MS = 220;
+    /** 页面切换（预览页放大进入 / 缩回退出） */
+    static final int PAGE_IN_MS = 300;
+    static final int PAGE_OUT_MS = 260;
+
     private static final int OFF_COLOR = Color.parseColor("#868A94");
     private static final int ON_COLOR = Color.parseColor("#5F636C");
 
@@ -511,7 +524,7 @@ final class Ui {
         // 遮罩淡入（ColorDrawable 的 alpha 是相对值，255 为完整的那一层黑）
         final Drawable bg = root.getBackground();
         ValueAnimator d = ValueAnimator.ofInt(0, 255);
-        d.setDuration(220);
+        d.setDuration(SCRIM_MS);
         d.setInterpolator(Fx.EASE);
         d.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override public void onAnimationUpdate(ValueAnimator an) { bg.setAlpha((Integer) an.getAnimatedValue()); }
@@ -519,7 +532,7 @@ final class Ui {
         d.start();
         card.setTranslationY(dp(root.getContext(), 40));
         card.setAlpha(0f);
-        card.animate().translationY(0).alpha(1f).setDuration(340).setInterpolator(Fx.SPRING).start();
+        card.animate().translationY(0).alpha(1f).setDuration(CARD_IN_MS).setInterpolator(Fx.SPRING).start();
     }
 
     /** 关闭底部卡片：卡片滑下去、遮罩淡出，再真正关掉 */
@@ -530,7 +543,7 @@ final class Ui {
         Drawable bg = root.getBackground();
         if (bg != null) {
             ValueAnimator d = ValueAnimator.ofInt(bg.getAlpha(), 0);
-            d.setDuration(220);
+            d.setDuration(SCRIM_MS);
             d.setInterpolator(Fx.EASE);
             d.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
                 @Override public void onAnimationUpdate(ValueAnimator an) { bg.setAlpha((Integer) an.getAnimatedValue()); }
@@ -539,7 +552,7 @@ final class Ui {
         }
         card.animate().cancel();
         card.animate().translationY(dp(root.getContext(), 40)).alpha(0f)
-                .setDuration(220).setInterpolator(Fx.EASE)
+                .setDuration(CARD_OUT_MS).setInterpolator(Fx.EASE)
                 .withEndAction(new Runnable() {
                     @Override public void run() { dlg.dismiss(); }
                 }).start();
@@ -547,6 +560,134 @@ final class Ui {
         card.postDelayed(new Runnable() {
             @Override public void run() { if (dlg.isShowing()) dlg.dismiss(); }
         }, 400);
+    }
+
+    // ---------------- 图片淡入与轻震动 ----------------
+
+    /** 图片解码完之后的统一淡入：先透明贴上再淡到不透明，避免硬切。所有列表图都走这里 */
+    static void fadeIn(final ImageView iv, Bitmap b) {
+        if (iv == null || b == null) return;
+        iv.animate().cancel();
+        iv.setAlpha(0f);
+        iv.setImageBitmap(b);
+        iv.animate().alpha(1f).setDuration(FADE_MS).setInterpolator(Fx.EASE).start();
+    }
+
+    /** 轻震一下的时长与振幅：12ms、80，比按键反馈稍重，远不到来电那种强度 */
+    private static final long TAP_MS = 12;
+    private static final int TAP_AMP = 80;
+
+    /** 关键操作成功的轻震动。API 26 起用 VibrationEffect，API 24/25 只能走旧的 vibrate(long) */
+    static void tap(Activity a) {
+        if (a == null) return;
+        try {
+            android.os.Vibrator v = (android.os.Vibrator) a.getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                v.vibrate(android.os.VibrationEffect.createOneShot(TAP_MS, TAP_AMP));
+            } else {
+                // minSdk 24/25：createOneShot 不存在，旧接口没有振幅参数，用默认强度
+                v.vibrate(TAP_MS);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * 通用确认卡：白卡 + 一行标题 + 一段说明 + 「取消 / 确认」。
+     * 弹出、遮罩、关闭动画全部复用 present / dismissCard，页面里不要再各写一套。
+     */
+    static void confirm(final Activity a, String title, String body,
+                        String okText, final Runnable onOk) {
+        if (a == null || a.isFinishing()) return;
+
+        final Dialog dlg = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
+        dlg.setCanceledOnTouchOutside(true);
+
+        final FrameLayout root = new FrameLayout(a);
+        final ColorDrawable dim = new ColorDrawable(0x59000000);
+        dim.setAlpha(0);
+        root.setBackground(dim);
+
+        final LinearLayout card = new LinearLayout(a);
+        card.setTag("card");
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClickable(true);   // 卡片自己吃掉点击，只有点空白才算取消
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.WHITE);
+        bg.setCornerRadius(dp(a, 18));
+        card.setBackground(bg);
+        int pad = dp(a, 22);
+        card.setPadding(pad, dp(a, 20), pad, dp(a, 14));
+
+        TextView head = new TextView(a);
+        head.setText(title);
+        head.setTextSize(16f);
+        head.setTextColor(a.getResources().getColor(R.color.ink));
+        head.setTypeface(Typeface.DEFAULT_BOLD);
+        head.setIncludeFontPadding(false);
+        card.addView(head);
+
+        TextView text = new TextView(a);
+        text.setText(body);
+        text.setTextSize(12.5f);
+        text.setTextColor(a.getResources().getColor(R.color.ink_3));
+        text.setLineSpacing(dp(a, 4), 1f);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tp.topMargin = dp(a, 10);
+        card.addView(text, tp);
+
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rp.topMargin = dp(a, 16);
+        card.addView(row, rp);
+
+        TextView cancel = new TextView(a);
+        cancel.setText("取消");
+        cancel.setTextSize(13.5f);
+        cancel.setTextColor(a.getResources().getColor(R.color.ink_3));
+        cancel.setGravity(Gravity.CENTER);
+        cancel.setPadding(dp(a, 14), dp(a, 9), dp(a, 14), dp(a, 9));
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dismissCard(dlg, root, card); }
+        });
+        row.addView(cancel);
+
+        TextView ok = new TextView(a);
+        ok.setText(okText);
+        ok.setTextSize(13.5f);
+        ok.setTextColor(Color.WHITE);
+        ok.setGravity(Gravity.CENTER);
+        ok.setBackgroundResource(R.drawable.bg_orange_pill);
+        ok.setPadding(dp(a, 18), dp(a, 9), dp(a, 18), dp(a, 9));
+        LinearLayout.LayoutParams okp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        okp.leftMargin = dp(a, 8);
+        ok.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                dismissCard(dlg, root, card);
+                if (onOk != null) onOk.run();
+            }
+        });
+        row.addView(ok, okp);
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER;
+        lp.leftMargin = dp(a, 30);
+        lp.rightMargin = dp(a, 30);
+        root.addView(card, lp);
+
+        root.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dismissCard(dlg, root, card); }
+        });
+
+        dlg.setContentView(root);
+        present(a, dlg, root, card);
     }
 
     // ---------------- 轻提示 ----------------

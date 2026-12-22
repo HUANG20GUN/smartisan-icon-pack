@@ -19,6 +19,8 @@ final class UpdateGate {
 
     static void maybe(final Activity a) {
         if (asked || a == null || a.isFinishing()) return;
+        // 「我的 → 自动检查更新」关掉后，启动就不再打扰；手动检查走 MineActivity，不看这个开关
+        if (!Updater.autoCheck(a)) return;
         asked = true;
         final SharedPreferences sp = a.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         Updater.check(new Updater.OnCheck() {

@@ -171,6 +171,11 @@
 
     <!-- 足迹每日壁纸与小组件 -->
     <string name="mine_footprint_auto">足迹每日壁纸</string>
+    <string name="mine_cache">缓存</string>
+    <string name="mine_auto_check">自动检查更新</string>
+    <string name="mine_crash_log">崩溃日志</string>
+    <string name="switch_on">开</string>
+    <string name="switch_off">关</string>
     <string name="footprint_auto_on">已开启，每天凌晨自动换成当日足迹</string>
     <string name="footprint_auto_off">已关闭足迹每日壁纸</string>
     <string name="footprint_auto_value_on">开</string>

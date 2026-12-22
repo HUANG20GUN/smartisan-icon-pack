@@ -186,10 +186,10 @@ public class MainActivity extends Activity implements View.OnClickListener {
                                             new android.graphics.drawable.Drawable[]{old, nd});
                             td.setCrossFadeEnabled(false);
                             heroImage.setImageDrawable(td);
-                            td.startTransition(420);
+                            td.startTransition(Ui.FADE_MS);
                         } else {
                             heroImage.setImageDrawable(nd);
-                            heroImage.animate().alpha(1f).setDuration(360).setInterpolator(Fx.EASE).start();
+                            heroImage.animate().alpha(1f).setDuration(Ui.FADE_MS).setInterpolator(Fx.EASE).start();
                         }
                         // 像一张海报轻轻落下来
                         heroImage.setScaleX(1.04f);
@@ -306,11 +306,11 @@ public class MainActivity extends Activity implements View.OnClickListener {
                                             new android.graphics.drawable.Drawable[]{old, nd});
                             td.setCrossFadeEnabled(false);
                             thumb.setImageDrawable(td);
-                            td.startTransition(280);
+                            td.startTransition(Ui.FADE_MS);
                         } else {
                             thumb.setAlpha(0f);
                             thumb.setImageDrawable(nd);
-                            thumb.animate().alpha(1f).setDuration(260).setInterpolator(Fx.EASE).start();
+                            thumb.animate().alpha(1f).setDuration(Ui.FADE_MS).setInterpolator(Fx.EASE).start();
                         }
                     }
                 });

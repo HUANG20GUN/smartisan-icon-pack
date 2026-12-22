@@ -32,7 +32,7 @@ final class Thumbs {
         }
     });
 
-    private static final LruCache<String, Bitmap> CACHE = new LruCache<String, Bitmap>(Math.max(8, (int) (Runtime.getRuntime().maxMemory() / 1024 / 10))) {
+    private static final LruCache<String, Bitmap> CACHE = new LruCache<String, Bitmap>(Math.max(8, (int) (Runtime.getRuntime().maxMemory() / 1024 / 8))) {
         @Override protected int sizeOf(String key, Bitmap b) {
             return b == null ? 1 : Math.max(1, b.getByteCount() / 1024);
         }
@@ -103,6 +103,19 @@ final class Thumbs {
         BitmapFactory.Options o2 = new BitmapFactory.Options();
         o2.inSampleSize = sample;
         return BitmapFactory.decodeByteArray(data, 0, data.length, o2);
+    }
+
+    /** 内存缩略图缓存目前占了多少字节，「我的」页显示用 */
+    static long usedBytes() {
+        return (long) CACHE.size() * 1024L;
+    }
+
+    /** 一键清空内存里的缩略图与放大过的模糊图，小图拼版标记复位，下次进壁纸页会重建 */
+    static void clearAll() {
+        CACHE.evictAll();
+        SCALED.clear();
+        TINY.clear();
+        tinyLoaded = false;
     }
 
     static byte[] readAll(InputStream in) throws IOException {

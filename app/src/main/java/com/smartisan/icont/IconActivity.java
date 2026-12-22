@@ -22,6 +22,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.AbsListView;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.AbsListView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridView;
@@ -40,6 +43,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * 图标页：把 assets 里的三份映射合并成一份图标清单，按应用名 / 包名搜索，点开看大图。
@@ -62,6 +67,7 @@ public class IconActivity extends Activity {
 
     private GridView grid;
     private EditText search;
+    private TextView clear;
     private TextView empty;
     private TextView count;
 
@@ -79,6 +85,10 @@ public class IconActivity extends Activity {
                 }
             };
 
+    /** 预解码单独一条线程，永远排在可见项后面，滑动时不会把 3 线程池堵死 */
+    private final ExecutorService prePool = Executors.newSingleThreadExecutor();
+    private int preAt = -1;
+
     private int seq;
     private boolean ready;
 
@@ -95,10 +105,27 @@ public class IconActivity extends Activity {
         empty = (TextView) findViewById(R.id.tvIconEmpty);
         count = (TextView) findViewById(R.id.tvIconCount);
 
+        clear = (TextView) findViewById(R.id.ivIconClear);
+        clear.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                search.setText("");
+                hideKeyboard();
+            }
+        });
+
+        // 一滑动就收键盘，别让输入法挡着半个屏幕看图标
+        grid.setOnScrollListener(new AbsListView.OnScrollListener() {
+            @Override public void onScrollStateChanged(AbsListView v, int state) {
+                if (state != SCROLL_STATE_IDLE) hideKeyboard();
+            }
+            @Override public void onScroll(AbsListView v, int first, int visible, int total) { }
+        });
+
         adapter = new IconAdapter();
         grid.setAdapter(adapter);
         grid.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
             @Override public void onItemClick(android.widget.AdapterView<?> p, View v, int position, long id) {
+                hideKeyboard();
                 if (position >= 0 && position < show.size()) preview(show.get(position));
             }
         });
@@ -265,10 +292,12 @@ public class IconActivity extends Activity {
                         if (my != seq) return;   // 已经又输入了新内容，这次结果作废
                         show.clear();
                         show.addAll(out);
+                        preAt = -1;   // 结果集变了，预解码的位置作废
                         adapter.notifyDataSetChanged();
                         boolean none = show.isEmpty();
                         empty.setVisibility(none ? View.VISIBLE : View.GONE);
                         grid.setVisibility(none ? View.GONE : View.VISIBLE);
+                        clear.setVisibility(kw.length() == 0 ? View.GONE : View.VISIBLE);
                     }
                 });
             }
@@ -304,8 +333,11 @@ public class IconActivity extends Activity {
             view.setAlpha(1f);
             return;
         }
+        // 先撤掉旧图，露出的浅灰圆角底就是占位，不再是一片空白。
+        // 这里必须把 alpha 拨回 1：上一次淡入可能播到一半就被复用，留着 0 会把占位底也一起透明掉
+        view.animate().cancel();
+        view.setAlpha(1f);
         view.setImageDrawable(null);
-        view.setAlpha(0f);
         Thumbs.POOL.execute(new Runnable() {
             @Override public void run() {
                 // 排队期间格子可能已经被滑走、换成别的图标，这时候再解码纯属浪费
@@ -316,13 +348,49 @@ public class IconActivity extends Activity {
                     @Override public void run() {
                         if (b == null) return;
                         if (!key.equals(view.getTag())) return;
-                        view.setImageBitmap(b);
-                        view.animate().cancel();
-                        view.animate().alpha(1f).setDuration(140).start();
+                        Ui.fadeIn(view, b);
                     }
                 });
             }
         });
+    }
+
+    /** 顺手把接下来两屏的图标先解码进缓存，滑过去就不用等，少闪一次白 */
+    private void prefetch(int position) {
+        // 只认往前走：往回滑、原地刷新都不再重复提交
+        if (position <= preAt) return;
+        preAt = position;
+        int cols = grid.getNumColumns();
+        if (cols <= 0) cols = 4;
+        // 在主线程取快照，后台只碰自己的副本，免得跟过滤线程抢 ArrayList
+        final List<Item> snapshot = new ArrayList<Item>(
+                show.subList(Math.max(0, position), Math.min(show.size(), position + cols * 2 + 1)));
+        prePool.execute(new Runnable() {
+            @Override public void run() {
+                for (int i = 0; i < snapshot.size(); i++) {
+                    final Item it = snapshot.get(i);
+                    final String key = it.draw + "@" + GRID_PX;
+                    if (cache.get(key) != null) continue;
+                    Bitmap b = decode(getResources(), it.resId, GRID_PX);
+                    if (b != null) cache.put(key, b);
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        prePool.shutdownNow();
+        super.onDestroy();
+    }
+
+    private void hideKeyboard() {
+        try {
+            InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (im != null) im.hideSoftInputFromWindow(search.getWindowToken(), 0);
+            search.clearFocus();
+        } catch (Exception ignored) {
+        }
     }
 
     // ---------------- 预览：白卡居中，点空白关闭 ----------------
@@ -423,6 +491,7 @@ public class IconActivity extends Activity {
             Item it = show.get(position);
             h.text.setText(it.name);
             load(h.pic, it.resId, it.draw + "@" + GRID_PX, GRID_PX);
+            prefetch(position);
             return convert;
         }
     }

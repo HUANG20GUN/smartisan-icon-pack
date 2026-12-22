@@ -47,6 +47,18 @@ final class Updater {
         void done(Release r, String error);
     }
 
+    /** 启动时自动检查更新的开关，默认开。关掉只影响启动弹卡，「我的 → 检查更新」照常能查 */
+    private static final String PREF = "update_pref";
+    private static final String KEY_AUTO = "auto_check";
+
+    static boolean autoCheck(Context c) {
+        return c.getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean(KEY_AUTO, true);
+    }
+
+    static void setAutoCheck(Context c, boolean on) {
+        c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putBoolean(KEY_AUTO, on).apply();
+    }
+
     /** 校验类失败（哈希不符 / 长度不符），UpdateCard 据此提示「校验失败」而不是「网络失败」 */
     static final String ERROR_SHA = "sha256";
     static final String ERROR_SIZE = "size";
@@ -222,7 +234,7 @@ final class Updater {
     // ---------------- 下载 ----------------
 
     /**
-     * 下载安装包：网络类失败最多重来一次（等 2 秒、删半截文件）；
+     * 下载安装包：网络类失败最多重来一次（等 2 秒，从半截的 .part 接着下）；
      * 校验类失败（长度或 SHA-256 不符）不重试，直接报错——文件本身不对，重下大概率还是错的。
      * 只有长度与哈希都过关才把 .part 改名成正式文件，改名失败也算失败，绝不把可疑文件交出去。
      */
@@ -280,38 +292,62 @@ final class Updater {
             File dir = ApkProvider.dir(app);
             tmp = new File(dir, fileName + ".part");
             File dst = new File(dir, fileName);
-            if (tmp.exists()) tmp.delete();
-
-            c = open(url);
-            int code = c.getResponseCode();
-            if (code != 200) throw new IOException("HTTP " + code);
-            long total = c.getContentLength();
-            if (total <= 0 && r.size > 0) total = r.size;
-
-            InputStream in = c.getInputStream();
-            fos = new FileOutputStream(tmp);
-            byte[] buf = new byte[16384];
+            // 上次下到一半的 .part 留着续传，先看已经有多少字节
+            long have = tmp.exists() ? tmp.length() : 0;
+            long total = 0;
             long got = 0;
             int last = -1;
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                fos.write(buf, 0, n);
-                got += n;
-                if (total > 0) {
-                    final int p = (int) Math.min(100, got * 100 / total);
-                    final long g = got;
-                    final long t = total;
-                    if (p != last) {
-                        last = p;
-                        MAIN.post(new Runnable() {
-                            @Override public void run() { onProgress.progress(p, g, t); }
-                        });
+
+            // 已经下满（和已知大小一致）就不用再请求，直接进校验
+            boolean full = have > 0 && r.size > 0 && have == r.size;
+            if (!full) {
+                c = openRange(url, (have > 0 && r.size > 0 && have < r.size) ? have : 0);
+                int code = c.getResponseCode();
+                // 206 = 服务器认了 Range，接着上次的位置写；200 = 不支持续传，从头来
+                boolean resume = code == 206 && have > 0;
+                if (code != 200 && code != 206) throw new IOException("HTTP " + code);
+                if (!resume) {
+                    have = 0;
+                    if (tmp.exists()) tmp.delete();
+                }
+                total = c.getContentLength();
+                if (total > 0 && resume) total += have;
+                if (total <= 0 && r.size > 0) total = r.size;
+
+                InputStream in = c.getInputStream();
+                fos = new FileOutputStream(tmp, resume);
+                byte[] buf = new byte[16384];
+                got = have;
+                if (total > 0 && got > 0) {
+                    // 先把「已经续上的部分」报给界面，别让人以为从 0 重下
+                    final long g0 = got;
+                    final long t0 = total;
+                    MAIN.post(new Runnable() {
+                        @Override public void run() {
+                            onProgress.progress((int) Math.min(100, g0 * 100 / t0), g0, t0);
+                        }
+                    });
+                }
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    fos.write(buf, 0, n);
+                    got += n;
+                    if (total > 0) {
+                        final int p = (int) Math.min(100, got * 100 / total);
+                        final long g = got;
+                        final long t = total;
+                        if (p != last) {
+                            last = p;
+                            MAIN.post(new Runnable() {
+                                @Override public void run() { onProgress.progress(p, g, t); }
+                            });
+                        }
                     }
                 }
+                fos.flush();
+                fos.close();
+                fos = null;
             }
-            fos.flush();
-            fos.close();
-            fos = null;
 
             long len = tmp.length();
             if (len < 1024) throw new IOException("empty");
@@ -338,7 +374,7 @@ final class Updater {
             return res;
         } catch (Exception e) {
             res.error = code(e);
-            if (tmp != null && tmp.exists()) tmp.delete();
+            // 网络断了也把 .part 留着，下次从断的地方接着下（校验失败那条路才删）
             return res;
         } finally {
             if (fos != null) try { fos.close(); } catch (Exception ignored) { }
@@ -439,6 +475,31 @@ final class Updater {
     }
 
     // ---------------- 工具 ----------------
+
+    /**
+     * 续传用的连接：GitHub 的下载地址会 302 到 release-assets，
+     * HttpURLConnection 自动跟跳转时会把 Range 头一起丢掉（退化成从头下），所以这里自己跟，
+     * 每跳一次都重新带上 Range。from <= 0 时不续传，仍走原来的自动跟随，行为不变。
+     */
+    private static HttpURLConnection openRange(String url, long from) throws IOException {
+        if (from <= 0) return open(url);
+        String cur = url;
+        for (int hop = 0; hop < 5; hop++) {
+            HttpURLConnection c = open(cur);
+            c.setInstanceFollowRedirects(false);
+            c.setRequestProperty("Range", "bytes=" + from + "-");
+            int code = c.getResponseCode();
+            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                if (loc == null) throw new IOException("HTTP " + code);
+                cur = new URL(new URL(cur), loc).toString();
+                continue;
+            }
+            return c;
+        }
+        throw new IOException("redirect");
+    }
 
     private static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();

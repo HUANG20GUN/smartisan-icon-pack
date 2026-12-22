@@ -39,6 +39,11 @@ public class App extends Application {
     private static final String LAST = "last.txt";
     private static final String STEPS = "steps.txt";
 
+    /** 崩溃记录：files/crash.log，只留最近 5 次，总长不超过 48KB */
+    private static final String CRASH_LOG = "crash.log";
+    private static final int MAX_ENTRIES = 5;
+    private static final int MAX_LOG = 48 * 1024;
+
     private static File dir(Context c) {
         return new File(c.getFilesDir(), DIR);
     }
@@ -51,6 +56,9 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         final Context app = this;
+        // 先把系统原来那个处理者留一份：记完日志要交回去，该弹系统崩溃框就弹、该退就退，不能吞
+        final Thread.UncaughtExceptionHandler system =
+                Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
             @Override public void uncaughtException(Thread t, Throwable e) {
                 Writer w = null;
@@ -64,8 +72,14 @@ public class App extends Application {
                     w.close();
                 } catch (Exception ignored) {
                 }
-                Process.killProcess(Process.myPid());
-                System.exit(2);
+                // 再存一份到 files/crash.log，给「我的 → 崩溃日志」查看与导出
+                appendCrash(app, crashEntry(t, e));
+                if (system != null) {
+                    system.uncaughtException(t, e);
+                } else {
+                    Process.killProcess(Process.myPid());
+                    System.exit(2);
+                }
             }
         });
     }
@@ -208,6 +222,91 @@ public class App extends Application {
             }
         } catch (Exception e) {
             sb.append("（读取失败：").append(e).append("）\n");
+        }
+        return sb.toString();
+    }
+
+    // ---------------- 崩溃日志（files/crash.log） ----------------
+
+    private static File crashLog(Context c) {
+        return new File(c.getFilesDir(), CRASH_LOG);
+    }
+
+    /** 有没有记录（「我的」页据此显示「查看」还是「暂无」） */
+    static boolean hasCrash(Context c) {
+        File f = crashLog(c);
+        return f.isFile() && f.length() > 0;
+    }
+
+    /** 全部内容，最多 MAX_LOG 字 */
+    static String crashText(Context c) {
+        return readRaw(crashLog(c), MAX_LOG);
+    }
+
+    /** 一键清掉 */
+    static void clearCrash(Context c) {
+        File f = crashLog(c);
+        if (f.isFile()) f.delete();
+    }
+
+    /** 一条记录的正文：时间、机型、版本、线程、堆栈 */
+    private static String crashEntry(Thread t, Throwable e) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("===== ")
+                .append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date()))
+                .append(" =====\n");
+        sb.append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
+                .append(" · Android ").append(Build.VERSION.RELEASE)
+                .append("（SDK ").append(Build.VERSION.SDK_INT).append("）\n");
+        sb.append("线程 ").append(t == null ? "?" : t.getName()).append("\n");
+        sb.append(Log.getStackTraceString(e)).append("\n");
+        return sb.toString();
+    }
+
+    /**
+     * 追加一条：新的放最上面，只留最近 MAX_ENTRIES 条，总长不超过 MAX_LOG。
+     * 加锁是因为可能不止一个线程同时崩，别把文件写花。
+     */
+    private static synchronized void appendCrash(Context c, String entry) {
+        try {
+            String all = entry + readRaw(crashLog(c), MAX_LOG);
+            // 数到第 MAX_ENTRIES+1 个分隔行就从那里截掉，等于只留最近 MAX_ENTRIES 条
+            int cut = -1, from = 0, count = 0;
+            while (true) {
+                int i = all.indexOf("===== ", from);
+                if (i < 0) break;
+                count++;
+                if (count == MAX_ENTRIES + 1) { cut = i; break; }
+                from = i + 6;
+            }
+            if (cut > 0) all = all.substring(0, cut);
+            if (all.length() > MAX_LOG) {
+                all = all.substring(0, MAX_LOG) + "\n……（更早的记录已丢弃）\n";
+            }
+            File f = crashLog(c);
+            File dir = f.getParentFile();
+            if (dir != null) dir.mkdirs();
+            Writer w = new OutputStreamWriter(new FileOutputStream(f), "UTF-8");
+            w.write(all);
+            w.close();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** 原样读，不加省略号，写回时直接用 */
+    private static String readRaw(File f, int max) {
+        if (f == null || !f.isFile()) return "";
+        StringBuilder sb = new StringBuilder();
+        try {
+            Reader r = new InputStreamReader(new FileInputStream(f), "UTF-8");
+            char[] buf = new char[4096];
+            int n;
+            while ((n = r.read(buf)) > 0) {
+                sb.append(buf, 0, n);
+                if (sb.length() > max) break;
+            }
+            r.close();
+        } catch (Exception ignored) {
         }
         return sb.toString();
     }

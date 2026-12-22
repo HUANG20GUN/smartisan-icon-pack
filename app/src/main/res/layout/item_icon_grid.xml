@@ -11,6 +11,7 @@
         android:id="@+id/item_icon_img"
         android:layout_width="48dp"
         android:layout_height="48dp"
+        android:background="@drawable/bg_icon_ph"
         android:contentDescription="@null" />
 
     <TextView

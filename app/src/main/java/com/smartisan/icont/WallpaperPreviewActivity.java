@@ -53,6 +53,7 @@ public class WallpaperPreviewActivity extends Activity {
     private static final float MAX_ZOOM = 2.4f;
 
     private Bitmap bmp;
+    private TextView loadingHint;
     private String title;
     private String metaText;
     private int cat = -1;
@@ -130,6 +131,7 @@ public class WallpaperPreviewActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_wm_preview);
+        loadingHint = (TextView) findViewById(R.id.wmLoading);
         // 底色自己画：进入时从透明渐入（放大过程中还能看见下面的列表），返回时渐出
         rootBg = new ColorDrawable(getResources().getColor(R.color.paper));
         rootBg.setAlpha(0);
@@ -451,7 +453,7 @@ public class WallpaperPreviewActivity extends Activity {
         }
         // 底色跟着大图一起渐入，放大过程中下面的列表还隐约可见
         ValueAnimator d = ValueAnimator.ofInt(0, 255);
-        d.setDuration(fromRect ? 300 : 220);
+        d.setDuration(fromRect ? Ui.PAGE_IN_MS : Ui.SCRIM_MS);
         d.setInterpolator(Fx.EASE);
         d.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override public void onAnimationUpdate(ValueAnimator an) { rootBg.setAlpha((Integer) an.getAnimatedValue()); }
@@ -475,7 +477,7 @@ public class WallpaperPreviewActivity extends Activity {
         header.animate().alpha(0f).setDuration(120).setInterpolator(Fx.EASE).start();
         controls.animate().alpha(0f).setDuration(120).setInterpolator(Fx.EASE).start();
         ValueAnimator d = ValueAnimator.ofInt(rootBg.getAlpha(), 0);
-        d.setDuration(260);
+        d.setDuration(Ui.PAGE_OUT_MS);
         d.setStartDelay(100);
         d.setInterpolator(Fx.EASE);
         d.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
@@ -552,6 +554,16 @@ public class WallpaperPreviewActivity extends Activity {
     /** 加载一张壁纸；slideIn 为 true 时从侧面滑进来 */
     private void loadInto(final String url, final String asset, final boolean slideIn) {
         showThumb(url, asset);
+        loadingHint.setText(R.string.wm_loading);
+        loadingHint.setTextColor(getResources().getColor(R.color.ink_3));
+        loadingHint.setVisibility(View.VISIBLE);
+        loadingHint.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                // 只有失败态才让它可点：正常加载中点了也白点
+                if (curUrl == null || curUrl.isEmpty()) return;
+                loadInto(curUrl, curAsset, false);
+            }
+        });
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -566,6 +578,8 @@ public class WallpaperPreviewActivity extends Activity {
                         if (!f.exists() || f.length() < 4096) {
                             if (!f.getParentFile().exists()) f.getParentFile().mkdirs();
                             WallpaperActivity.download(url, f);
+                            // 新存了一张全图，顺手把超过 200MB 的老图清掉（后台线程）
+                            WmCache.trim(WallpaperPreviewActivity.this);
                         }
                         loaded = BitmapFactory.decodeStream(new FileInputStream(f));
                     }
@@ -575,9 +589,16 @@ public class WallpaperPreviewActivity extends Activity {
                 ui.post(new Runnable() {
                     @Override
                     public void run() {
-                        findViewById(R.id.wmLoading).setVisibility(View.GONE);
+                        loadingHint.setVisibility(View.GONE);
                         if (r == null) {
-                            Ui.toast(WallpaperPreviewActivity.this, "图片加载失败");
+                            if (curUrl != null && !curUrl.isEmpty()) {
+                                // 在线图没下来：把加载提示变成可点的重试入口
+                                loadingHint.setText("加载失败，点这里重试");
+                                loadingHint.setTextColor(getResources().getColor(R.color.brick));
+                                loadingHint.setVisibility(View.VISIBLE);
+                            } else {
+                                Ui.toast(WallpaperPreviewActivity.this, "图片加载失败");
+                            }
                             if (in) {
                                 viewport.animate().cancel();
                                 viewport.setAlpha(1f);
@@ -635,7 +656,7 @@ public class WallpaperPreviewActivity extends Activity {
         syncing = false;
         ((TextView) findViewById(R.id.wmTitle)).setText(title == null ? "壁纸" : title);
         ((TextView) findViewById(R.id.wmMeta)).setText(metaText == null ? "" : metaText);
-        findViewById(R.id.wmLoading).setVisibility(View.VISIBLE);
+        loadingHint.setVisibility(View.VISIBLE);
         loadInto(curUrl, curAsset, true);
     }
 
@@ -893,6 +914,7 @@ public class WallpaperPreviewActivity extends Activity {
                 if (Build.VERSION.SDK_INT >= 24) wm.setBitmap(crop, full, true, WallpaperManager.FLAG_LOCK);
                 else wm.setBitmap(crop);
             }
+            Ui.tap(this);
             Ui.toast(this, ok + (blur && (which & WallpaperManager.FLAG_SYSTEM) != 0 ? "（桌面已模糊）" : ""));
         } catch (Exception e) {
             Ui.toast(this, "设置失败：" + e.getMessage());
