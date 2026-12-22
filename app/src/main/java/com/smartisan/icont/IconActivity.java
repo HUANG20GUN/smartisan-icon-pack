@@ -125,7 +125,8 @@ public class IconActivity extends Activity {
 
         grid = (GridView) findViewById(R.id.gvIcons);
         search = (EditText) findViewById(R.id.etIconSearch);
-        empty = (TextView) findViewById(R.id.tvIconEmpty);
+        // 空状态是「图标 + 文案」的容器，不是 TextView（v2.11.1 在这里强转炸过）
+        empty = findViewById(R.id.tvIconEmpty);
         count = (TextView) findViewById(R.id.tvIconCount);
 
         clear = (TextView) findViewById(R.id.ivIconClear);

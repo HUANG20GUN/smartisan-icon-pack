@@ -1,13 +1,18 @@
-# 细红线 v2.11.1 —— 锤子图标包 + 壁纸库 + 原厂铃声
+# 细红线 v2.11.2 —— 锤子图标包 + 壁纸库 + 原厂铃声
 
 **细红线**：锤子科技（Smartisan OS）风格的图标包，同时是一部壁纸夹和铃声夹。
 改名不改包（`com.smartisan.icont`，同签名，可直接覆盖安装）。
 
-- 产物：`细红线_v2.11.1.apk`（约 39.6 MB，minSdk 24 / Android 7.0+，targetSdk 34）
-- versionCode 60 / versionName 2.11.1
+- 产物：`细红线_v2.11.2.apk`（约 39.6 MB，minSdk 24 / Android 7.0+，targetSdk 34）
+- versionCode 61 / versionName 2.11.2
 - 图标：2171 枚 + `appfilter.xml` 组件映射 4199 条（覆盖 2397 个应用包名）
 - 壁纸：内置 120 张（「足迹」54 + 苹果 36 + 4K 风景 30）+ 在线壁纸（官方接口，9 个图源分类）
 - 铃声：43 首 Smartisan OS 原厂音效（17 来电 / 12 通知 / 14 闹钟）
+
+## v2.11.2：修一个闪退
+
+- **点「图标」就闪退**：v2.11.1 把「搜不到」的空状态从一行灰字改成「简笔图标 + 文案」，容器换成了 LinearLayout，但代码里那处 `(TextView) findViewById(...)` 忘了跟着改。`javac` 不管这个（TextView 转 View 是合法的），真机一进图标页直接 `ClassCastException`。现在改成按 View 取，容器和文字各司其职。
+- **顺手加个闸**：`tools/check_types.py` 会把所有 `findViewById` 的强转和布局里该 id 的真实控件类型对一遍，`build.sh` 第 3 步编译前先跑它，对不上直接退出，不再等真机炸。
 
 ## v2.11.1：UI 观感打磨
 

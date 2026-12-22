@@ -12,7 +12,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$APP_DIR"
 
-OUT="细红线_v2.11.1.apk"
+OUT="细红线_v2.11.2.apk"
 KS="keystore/smartisan.jks"          # 永久保存，切勿删除，否则签名变更后无法覆盖安装
 KS_PASS="smartisan2026"
 
@@ -28,10 +28,12 @@ echo "[2/7] 链接资源 + 生成 R.java…"
   --manifest app/src/main/AndroidManifest.xml \
   --java build/gen \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 60 --version-name 2.11.1 \
+  --version-code 61 --version-name 2.11.2 \
   build/res.zip
 
 echo "[3/7] 编译 Java…"
+# 先查 findViewById 的强转和布局里的控件类型对不对得上（v2.11.1 的闪退就是这么漏的）
+python3 tools/check_types.py
 javac -source 1.8 -target 1.8 -encoding UTF-8 \
   -bootclasspath "$PLAT" -classpath "$PLAT" \
   -d build/obj $(find build/gen app/src/main/java -name "*.java")
