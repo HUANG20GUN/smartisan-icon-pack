@@ -9,11 +9,11 @@
         android:id="@+id/mineHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bar"
+        android:background="@color/paper"
         android:orientation="vertical"
-        android:paddingStart="20dp"
+        android:paddingStart="16dp"
         android:paddingTop="12dp"
-        android:paddingEnd="20dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="14dp">
 
         <TextView
@@ -39,9 +39,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
+            android:paddingStart="16dp"
             android:paddingTop="16dp"
-            android:paddingEnd="20dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="18dp">
 
             <!-- 应用卡片 -->
@@ -90,7 +90,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_card"
                 android:clipToOutline="true"
                 android:elevation="1dp"
@@ -103,7 +103,7 @@
                     android:background="@null"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="16dp">
 
                     <TextView
@@ -112,8 +112,7 @@
                         android:layout_weight="1"
                         android:text="@string/home_guide_title"
                         android:textColor="@color/ink"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -127,7 +126,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1px"
-                    android:layout_marginStart="20dp"
+                    android:layout_marginStart="16dp"
                     android:background="@color/line" />
 
                 <com.smartisan.icont.PressLinear
@@ -137,7 +136,7 @@
                     android:background="@null"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="16dp">
 
                     <TextView
@@ -168,7 +167,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1px"
-                    android:layout_marginStart="20dp"
+                    android:layout_marginStart="16dp"
                     android:background="@color/line" />
 
                 <com.smartisan.icont.PressLinear
@@ -178,7 +177,7 @@
                     android:background="@null"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="16dp">
 
                     <TextView
@@ -187,8 +186,7 @@
                         android:layout_weight="1"
                         android:text="@string/update_check"
                         android:textColor="@color/ink"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/updateValue"
@@ -210,7 +208,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1px"
-                    android:layout_marginStart="20dp"
+                    android:layout_marginStart="16dp"
                     android:background="@color/line" />
 
                 <com.smartisan.icont.PressLinear
@@ -220,7 +218,7 @@
                     android:background="@null"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="16dp">
 
                     <TextView
@@ -229,30 +227,20 @@
                         android:layout_weight="1"
                         android:text="@string/mine_footprint_auto"
                         android:textColor="@color/ink"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
 
-                    <TextView
-                        android:id="@+id/footprintAutoValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:textColor="@color/ink_3"
-                        android:textSize="13sp" />
+                    <com.smartisan.icont.Toggle
+                        android:id="@+id/footprintAutoToggle"
+                        android:layout_width="48dp"
+                        android:layout_height="28dp"
+                        android:contentDescription="@string/mine_footprint_auto" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:includeFontPadding="false"
-                        android:text="›"
-                        android:textColor="#B4B7BF"
-                        android:textSize="24sp" />
                 </com.smartisan.icont.PressLinear>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1px"
-                    android:layout_marginStart="20dp"
+                    android:layout_marginStart="16dp"
                     android:background="@color/line" />
 
                 <com.smartisan.icont.PressLinear
@@ -262,7 +250,7 @@
                     android:background="@null"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="16dp">
 
                     <TextView
@@ -271,30 +259,20 @@
                         android:layout_weight="1"
                         android:text="@string/mine_auto_check"
                         android:textColor="@color/ink"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
 
-                    <TextView
-                        android:id="@+id/autoCheckValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:textColor="@color/ink_3"
-                        android:textSize="13sp" />
+                    <com.smartisan.icont.Toggle
+                        android:id="@+id/autoCheckToggle"
+                        android:layout_width="48dp"
+                        android:layout_height="28dp"
+                        android:contentDescription="@string/mine_auto_check" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:includeFontPadding="false"
-                        android:text="›"
-                        android:textColor="#B4B7BF"
-                        android:textSize="24sp" />
                 </com.smartisan.icont.PressLinear>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1px"
-                    android:layout_marginStart="20dp"
+                    android:layout_marginStart="16dp"
                     android:background="@color/line" />
 
                 <com.smartisan.icont.PressLinear
@@ -304,7 +282,7 @@
                     android:background="@null"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="16dp">
 
                     <TextView
@@ -313,8 +291,7 @@
                         android:layout_weight="1"
                         android:text="@string/mine_cache"
                         android:textColor="@color/ink"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/cacheValue"
@@ -336,7 +313,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1px"
-                    android:layout_marginStart="20dp"
+                    android:layout_marginStart="16dp"
                     android:background="@color/line" />
 
                 <com.smartisan.icont.PressLinear
@@ -346,7 +323,7 @@
                     android:background="@null"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="16dp">
 
                     <TextView
@@ -355,8 +332,7 @@
                         android:layout_weight="1"
                         android:text="@string/mine_source"
                         android:textColor="@color/ink"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -370,7 +346,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1px"
-                    android:layout_marginStart="20dp"
+                    android:layout_marginStart="16dp"
                     android:background="@color/line" />
 
                 <com.smartisan.icont.PressLinear
@@ -380,7 +356,7 @@
                     android:background="@null"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="16dp">
 
                     <TextView
@@ -389,8 +365,7 @@
                         android:layout_weight="1"
                         android:text="@string/mine_crash_log"
                         android:textColor="@color/ink"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/crashValue"
@@ -412,7 +387,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1px"
-                    android:layout_marginStart="20dp"
+                    android:layout_marginStart="16dp"
                     android:background="@color/line" />
 
                 <com.smartisan.icont.PressLinear
@@ -422,7 +397,7 @@
                     android:background="@null"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="20dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="16dp">
 
                     <TextView
@@ -431,8 +406,7 @@
                         android:layout_weight="1"
                         android:text="@string/mine_changelog"
                         android:textColor="@color/ink"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="wrap_content"

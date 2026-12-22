@@ -60,15 +60,38 @@ public class IconActivity extends Activity {
     private static final class Item {
         String draw;    // drawable 名，如 icon_qq
         int resId;      // 预先查好的资源 id，getView 里不再查
-        String name;    // 显示名：aliases 应用名 > generic 中文名 > 包名
+        String name;    // 完整名：aliases 应用名 > generic 中文名 > 包名 > 资源名，大图详情用
+        String label;   // 格子标签：name 收拾过的短版本，包名只留一段
         String pkg;     // 第一个包名，可能为空
         String search;  // 该图标下全部应用名 + 全部包名，小写，供搜索匹配
+    }
+
+    /** 包名里这些段落基本不携带识别信息，取名字时跳过 */
+    private static final Set<String> GENERIC = new HashSet<String>(java.util.Arrays.asList(
+            "app", "apps", "android", "mobile", "phone", "client", "main", "release", "pro", "free",
+            "com", "cn", "net", "org", "air", "io", "cc", "apk", "lite", "plus", "hd"));
+
+    /**
+     * 格子标签的美化：有中文/英文名的原样；只有包名的取最后一段有意义的，
+     * 像 air.tv.douyu.android 显示 douyu、ai.zuoye.app 显示 zuoye；资源名去掉 icon_ 前缀。
+     */
+    private static String pretty(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim();
+        if (s.startsWith("icon_")) {
+            return s.substring(5).replace('_', ' ');
+        }
+        if (s.indexOf('.') < 0) return s;
+        String[] p = s.split("\\.");
+        int i = p.length - 1;
+        while (i > 0 && (p[i].length() == 0 || GENERIC.contains(p[i].toLowerCase()))) i--;
+        return p[i];
     }
 
     private GridView grid;
     private EditText search;
     private TextView clear;
-    private TextView empty;
+    private View empty;
     private TextView count;
 
     private final List<Item> all = new ArrayList<Item>();
@@ -212,6 +235,12 @@ public class IconActivity extends Activity {
                         it.name = it.pkg;
                     } else {
                         it.name = draw;
+                    }
+
+                    it.label = pretty(it.name);
+                    // 映射里有 "1" 这种两三个字符的脏包名，退回资源名更好认
+                    if (it.pkg != null && it.pkg.indexOf('.') < 0 && it.pkg.length() <= 2) {
+                        it.label = pretty(it.draw);
                     }
 
                     StringBuilder sb = new StringBuilder(draw).append('\n');
@@ -489,7 +518,7 @@ public class IconActivity extends Activity {
                 h = (Holder) convert.getTag();
             }
             Item it = show.get(position);
-            h.text.setText(it.name);
+            h.text.setText(it.label);
             load(h.pic, it.resId, it.draw + "@" + GRID_PX, GRID_PX);
             prefetch(position);
             return convert;

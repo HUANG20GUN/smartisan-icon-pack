@@ -178,7 +178,7 @@ public class WallpaperPreviewActivity extends Activity {
         findViewById(R.id.wmBack).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { finish(); }
         });
-        PressFx.attach(findViewById(R.id.wmBack), 0.94f, 1f);
+        PressFx.attach(findViewById(R.id.wmBack), 0.98f, 1f);
 
         big = (ImageView) findViewById(R.id.wmBig);
         thumbOverlay = (ImageView) findViewById(R.id.wmThumb);
@@ -208,10 +208,10 @@ public class WallpaperPreviewActivity extends Activity {
             @Override public void onClick(View v) { saveToGallery(); }
         });
 
-        PressFx.attach(findViewById(R.id.btnDesktop), 0.97f, 1f);
-        PressFx.attach(findViewById(R.id.btnLock), 0.97f, 1f);
-        PressFx.attach(findViewById(R.id.btnBoth), 0.97f, 1f);
-        PressFx.attach(findViewById(R.id.wmDownload), 0.97f, 1f);
+        PressFx.attach(findViewById(R.id.btnDesktop), 0.98f, 1f);
+        PressFx.attach(findViewById(R.id.btnLock), 0.98f, 1f);
+        PressFx.attach(findViewById(R.id.btnBoth), 0.98f, 1f);
+        PressFx.attach(findViewById(R.id.wmDownload), 0.98f, 1f);
 
         zoomBar.setOnChangeListener(new ZoomSlider.OnChange() {
             @Override public void onChange(int p, boolean fromUser) {

@@ -79,6 +79,7 @@ public class WallpaperActivity extends Activity {
 
     private GridView grid;
     private TextView tabLocal, tabOnline, hint;
+    private ImageView emptyIcon;
     private View segPill;                       // 本地/在线分段里的白色滑块
     private LinearLayout wmChips;               // 本地分类胶囊
     private WallAdapter adapter;
@@ -129,6 +130,7 @@ public class WallpaperActivity extends Activity {
         tabLocal = (TextView) findViewById(R.id.tabLocal);
         tabOnline = (TextView) findViewById(R.id.tabOnline);
         hint = (TextView) findViewById(R.id.wmHint);
+        emptyIcon = (ImageView) findViewById(R.id.wmEmptyIcon);
         hint.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (online) {
@@ -401,6 +403,15 @@ public class WallpaperActivity extends Activity {
 
     /** 在线状态的提示：只有在线时才显示这一行 */
     private void setHint(String text) {
+        if (emptyIcon != null) emptyIcon.setVisibility(View.GONE);
+        hint.setText(text);
+        hint.setTextColor(getResources().getColor(R.color.ink_3));
+        hint.setVisibility(View.VISIBLE);
+    }
+
+    /** 空结果：一行文案配一个简笔图标，别只留一句灰字 */
+    private void setEmptyHint(String text) {
+        if (emptyIcon != null) emptyIcon.setVisibility(View.VISIBLE);
         hint.setText(text);
         hint.setTextColor(getResources().getColor(R.color.ink_3));
         hint.setVisibility(View.VISIBLE);
@@ -417,7 +428,7 @@ public class WallpaperActivity extends Activity {
         String label = onlineCat == null ? "全部图源" : onlineLabel(onlineCat);
         if (n == 0) {
             // 接口通了但一张都没有：说清楚是空的，别写成「已加载 0 张，下滑继续加载」
-            setHint(label + " · 这里暂时没有可用的图，换个图源看看");
+            setEmptyHint(label + " · 这里暂时没有可用的图，换个图源看看");
             return;
         }
         setHint(label + " · 已加载 " + n + " 张，下滑继续加载");

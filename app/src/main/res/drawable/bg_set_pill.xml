@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 铃声行「设为」：浅橙底全圆胶囊，平时 10% 橙、按下 20%，字用 brick_deep 压住对比度 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#33FC7732" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#1AFC7732" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</selector>

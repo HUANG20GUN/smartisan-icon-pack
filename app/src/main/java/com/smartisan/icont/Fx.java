@@ -121,7 +121,7 @@ final class Fx {
                             View child = list.getChildAt(pos - list.getFirstVisiblePosition());
                             if (child != null && child.getVisibility() == View.VISIBLE) {
                                 pressed = child;
-                                pressIn(child, 0.97f, 1f);
+                                pressIn(child, 0.98f, 1f);
                             }
                         }
                         break;

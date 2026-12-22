@@ -48,6 +48,8 @@ final class Ui {
     static final int PAGE_IN_MS = 300;
     static final int PAGE_OUT_MS = 260;
 
+    /** 底栏选中项长出来的时长 */
+    static final int TAB_MS = 150;
     private static final int OFF_COLOR = Color.parseColor("#868A94");
     private static final int ON_COLOR = Color.parseColor("#5F636C");
 
@@ -176,12 +178,12 @@ final class Ui {
             label.setTextColor(on ? a.getResources().getColor(R.color.brick) : ON_COLOR);
             bold(label, on);
             if (on && !skipTabAnim) {
-                // 进入页面时，选中的圆从图标中心轻轻展开
-                icon.setAlpha(0f);
-                icon.setScaleX(0.86f);
-                icon.setScaleY(0.86f);
-                icon.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                        .setDuration(260).setInterpolator(Fx.EASE).start();
+                // 选中项：150ms 从 0.9 长到 1.0，克制的一下，不弹跳
+                icon.setAlpha(1f);
+                icon.setScaleX(0.9f);
+                icon.setScaleY(0.9f);
+                icon.animate().scaleX(1f).scaleY(1f)
+                        .setDuration(TAB_MS).setInterpolator(Fx.EASE).start();
             } else {
                 icon.setAlpha(1f);
                 icon.setScaleX(1f);
@@ -257,8 +259,9 @@ final class Ui {
     // ---------------- 分类胶囊 ----------------
 
     /** 造一枚分类项；选中样式由 chipStyle 切换 */
+    /** 分类胶囊：默认就是带底的药丸（未选中浅灰、选中橙），壁纸页和铃声页共用同一套 drawable */
     static TextView chip(Context c, String text) {
-        return chip(c, text, false);
+        return chip(c, text, true);
     }
 
     /**
@@ -421,7 +424,7 @@ final class Ui {
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 44));
             op.topMargin = dp(a, 20);
             card.addView(ok, op);
-            PressFx.attach(ok, 0.97f, 1f);
+            PressFx.attach(ok, 0.98f, 1f);
         }
 
         if (options != null) {
@@ -479,7 +482,7 @@ final class Ui {
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 44));
             cp.topMargin = dp(a, 14);
             card.addView(cancel, cp);
-            PressFx.attach(cancel, 0.97f, 1f);
+            PressFx.attach(cancel, 0.98f, 1f);
         }
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 搜索框左侧的放大镜：18dp，线宽 2，浅灰，不抢文字的注意力 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="18dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8C909A"
+        android:strokeWidth="2"
+        android:pathData="M10,4.4 A5.6,5.6 0 1,0 10,15.6 A5.6,5.6 0 1,0 10,4.4" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8C909A"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M14.2,14.2 L19,19" />
+</vector>

@@ -13,9 +13,9 @@
     </item>
 
     <item
-        android:bottom="17dp"
-        android:left="7dp"
-        android:right="7dp"
+        android:bottom="19dp"
+        android:left="8dp"
+        android:right="8dp"
         android:top="3dp">
         <shape android:shape="oval">
             <solid android:color="#33FFFFFF" />

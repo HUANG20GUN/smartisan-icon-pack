@@ -113,7 +113,7 @@ final class UpdateCard {
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 44));
         gp.topMargin = Ui.dp(a, 18);
         card.addView(go, gp);
-        PressFx.attach(go, 0.97f, 1f);
+        PressFx.attach(go, 0.98f, 1f);
 
         TextView later = new TextView(a);
         later.setText(a.getString(R.string.update_later));
@@ -125,7 +125,7 @@ final class UpdateCard {
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 44));
         lp2.topMargin = Ui.dp(a, 10);
         card.addView(later, lp2);
-        PressFx.attach(later, 0.97f, 1f);
+        PressFx.attach(later, 0.98f, 1f);
         later.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Ui.dismissCard(dlg, root, card);

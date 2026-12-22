@@ -9,7 +9,7 @@
         android:id="@+id/infoHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bar"
+        android:background="@color/paper"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="20dp"

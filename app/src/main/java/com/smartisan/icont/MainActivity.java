@@ -63,6 +63,29 @@ public class MainActivity extends Activity implements View.OnClickListener {
         App.mark(this, "底部导航");
         thumbPx = Ui.dp(this, 150);
 
+        // 大卡按 4:5 竖版：等这层量到真实宽度再定高度，换任何屏宽都是精确 4:5
+        findViewById(R.id.heroClip).post(new Runnable() {
+            @Override public void run() {
+                View clip = findViewById(R.id.heroClip);
+                if (clip == null) return;
+                int w = clip.getWidth();
+                if (w <= 0) return;
+                int h = Math.round(w * 1.25f);          // 宽:高 = 4:5
+                android.view.ViewGroup.LayoutParams lp = clip.getLayoutParams();
+                if (lp.height != h) {
+                    lp.height = h;
+                    clip.setLayoutParams(lp);
+                }
+                // 竖图比 4:5 高得多，居中裁会把主体裁掉一半；把图放大 35% 贴顶，等于裁切锚点上移
+                View img = findViewById(R.id.heroImage);
+                android.view.ViewGroup.LayoutParams ip = img.getLayoutParams();
+                int ih = Math.round(h * 1.35f);
+                if (ip.height != ih) {
+                    ip.height = ih;
+                    img.setLayoutParams(ip);
+                }
+            }
+        });
         findViewById(R.id.btnShuffle).setOnClickListener(this);
         findViewById(R.id.hero).setOnClickListener(this);
         PressFx.attach(findViewById(R.id.btnShuffle));
@@ -240,14 +263,14 @@ public class MainActivity extends Activity implements View.OnClickListener {
         col.setLayoutParams(cp);
 
         FrameLayout frame = new FrameLayout(this);
-        frame.setBackgroundResource(R.drawable.bg_thumb_frame);
-        frame.setPadding(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
+        frame.setBackgroundResource(R.drawable.bg_thumb_frame_sm);
+        frame.setPadding(Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2));
         frame.setElevation(Ui.dp(this, 1));
         col.addView(frame, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 150)));
 
         FrameLayout clip = new FrameLayout(this);
-        clip.setBackgroundResource(R.drawable.bg_thumb_clip);
+        clip.setBackgroundResource(R.drawable.bg_thumb_clip_sm);
         clip.setClipToOutline(true);
         frame.addView(clip, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -261,19 +284,19 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
         TextView name = new TextView(this);
         name.setText(r[2]);
-        name.setTextSize(11);
+        name.setTextSize(13);
         name.setTextColor(getResources().getColor(R.color.ink_2));
         name.setSingleLine();
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        np.topMargin = Ui.dp(this, 8);
+        np.topMargin = Ui.dp(this, 6);
         col.addView(name, np);
 
         TextView date = new TextView(this);
         date.setText(monthDay(r[1]));
-        date.setTextSize(9.5f);
+        date.setTextSize(12);
         date.setTextColor(getResources().getColor(R.color.ink_3));
         date.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(

@@ -294,11 +294,9 @@ public class SoundActivity extends Activity {
             View row = inf.inflate(R.layout.item_sound, card, false);
             ((PressLinear) row).setHighlight(true);
             TextView name = (TextView) row.findViewById(R.id.soundName);
-            TextView metaTv = (TextView) row.findViewById(R.id.soundMeta);
             ImageView play = (ImageView) row.findViewById(R.id.soundPlay);
 
             name.setText(it.name);
-            metaTv.setText((it.builtin ? "锤子原厂 · " : "我导入的 · ") + catName(it.cat));
 
             boolean on = it.key().equals(playingKey);
             play.setImageResource(on ? R.drawable.ic_stop : R.drawable.ic_play);
@@ -324,7 +322,6 @@ public class SoundActivity extends Activity {
             play.setBackgroundResource(on ? R.drawable.bg_play_on : R.drawable.bg_play_off);
             play.setColorFilter(getResources().getColor(on ? R.color.white : R.color.ink_2));
             name.setTextColor(getResources().getColor(on ? R.color.brick : R.color.ink));
-            metaTv.setTextColor(getResources().getColor(R.color.ink_3));
 
             row.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { toggle(it); }
@@ -337,7 +334,7 @@ public class SoundActivity extends Activity {
                 @Override public void onClick(View v) { showActions(it); }
             });
             card.addView(row, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(58)));
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(50)));
             shown++;
         }
 
@@ -353,7 +350,6 @@ public class SoundActivity extends Activity {
 
         Ui.applyFont(this, listBox);
         empty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
-        findViewById(R.id.soundHint).setVisibility(shown == 0 ? View.GONE : View.VISIBLE);
         empty.setText(filter == FILTER_ALL
                 ? getString(R.string.sound_empty)
                 : "这一类还没有音频\n点右上角「＋」添加自己的");

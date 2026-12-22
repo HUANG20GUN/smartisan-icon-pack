@@ -25,6 +25,8 @@ public class MineActivity extends Activity implements View.OnClickListener {
 
     /** 后台悄悄查到的可用更新，点「检查更新」时直接弹卡，不必再等网络 */
     private Updater.Release pending;
+    private Toggle footToggle;
+    private Toggle autoToggle;
     private boolean checking;
 
     @Override
@@ -67,10 +69,16 @@ public class MineActivity extends Activity implements View.OnClickListener {
 
         ((TextView) findViewById(R.id.updateValue)).setText(
                 getString(R.string.update_current, Updater.currentVersion(this)));
-        ((TextView) findViewById(R.id.footprintAutoValue)).setText(FootprintAuto.enabled(this)
-                ? R.string.footprint_auto_value_on : R.string.footprint_auto_value_off);
-        ((TextView) findViewById(R.id.autoCheckValue)).setText(Updater.autoCheck(this)
-                ? R.string.switch_on : R.string.switch_off);
+        footToggle = (Toggle) findViewById(R.id.footprintAutoToggle);
+        footToggle.setChecked(FootprintAuto.enabled(this), false);
+        footToggle.setOnChange(new Toggle.OnChange() {
+            @Override public void onChanged(Toggle t, boolean on) { applyFootprintAuto(on); }
+        });
+        autoToggle = (Toggle) findViewById(R.id.autoCheckToggle);
+        autoToggle.setChecked(Updater.autoCheck(this), false);
+        autoToggle.setOnChange(new Toggle.OnChange() {
+            @Override public void onChanged(Toggle t, boolean on) { applyAutoCheck(on); }
+        });
         refreshCrashValue();
         refreshCache();
         silentCheck();
@@ -82,13 +90,15 @@ public class MineActivity extends Activity implements View.OnClickListener {
         // 从壁纸页回来缓存会变，回到这一页重新算一次
         refreshCache();
         refreshCrashValue();
+        if (footToggle != null) footToggle.setChecked(FootprintAuto.enabled(this), false);
+        if (autoToggle != null) autoToggle.setChecked(Updater.autoCheck(this), false);
     }
 
-    /** 「缓存」行的数字：在线壁纸磁盘缓存 + 内存里的缩略图 */
+    /** 「缓存」行的数字：只报在线壁纸的磁盘实际占用。缩略图全在内存里、没有磁盘占用，混进来容易被当成占地方 */
     private void refreshCache() {
         TextView t = (TextView) findViewById(R.id.cacheValue);
         if (t == null) return;
-        t.setText("在线图 " + sizeText(WmCache.size(this)) + " · 缩略图 " + sizeText(Thumbs.usedBytes()));
+        t.setText(sizeText(WmCache.size(this)));
     }
 
     /** 「崩溃日志」行的右侧：有记录显示「查看」，没有显示「暂无」 */
@@ -131,23 +141,25 @@ public class MineActivity extends Activity implements View.OnClickListener {
                         }
                     });
         } else if (id == R.id.rowAutoCheck) {
-            boolean on = !Updater.autoCheck(this);
-            Updater.setAutoCheck(this, on);
-            Ui.tap(this);
-            ((TextView) findViewById(R.id.autoCheckValue)).setText(
-                    on ? R.string.switch_on : R.string.switch_off);
-            Ui.toast(this, on ? "启动时会自动检查更新" : "启动时不再自动检查更新");
+            // 点行和点开关等价：都交给开关自己翻状态、回调、给一次震动
+            autoToggle.toggle();
         } else if (id == R.id.rowCrash) {
             showCrash();
         } else if (id == R.id.rowFootprintAuto) {
-            // 开关：开的时候会立刻设一次今天的，所以这里不用再等，直接如实说结果口径
-            boolean on = !FootprintAuto.enabled(this);
-            FootprintAuto.setEnabled(this, on);
-            Ui.tap(this);
-            ((TextView) findViewById(R.id.footprintAutoValue)).setText(on
-                    ? R.string.footprint_auto_value_on : R.string.footprint_auto_value_off);
-            Ui.toast(this, getString(on ? R.string.footprint_auto_on : R.string.footprint_auto_off));
+            footToggle.toggle();
         }
+    }
+
+    /** 足迹每日壁纸：开的时候会立刻设一次今天的，这里如实说结果口径 */
+    private void applyFootprintAuto(boolean on) {
+        FootprintAuto.setEnabled(this, on);
+        Ui.toast(this, getString(on ? R.string.footprint_auto_on : R.string.footprint_auto_off));
+    }
+
+    /** 启动时自动检查更新：只影响启动弹不弹卡，手动「检查更新」不受影响 */
+    private void applyAutoCheck(boolean on) {
+        Updater.setAutoCheck(this, on);
+        Ui.toast(this, on ? "启动时会自动检查更新" : "启动时不再自动检查更新");
     }
 
     /** 界面字体：两款免费可商用字体 + 系统默认，选完重绘本页，其余页面下次进入生效 */

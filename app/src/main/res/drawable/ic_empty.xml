@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 空状态用的简笔图标：一个空画框加一道横线，48dp，淡灰描边 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#C6CAD3"
+        android:strokeWidth="2"
+        android:pathData="M12,9 L36,9 A3,3 0 0 1 39,12 L39,36 A3,3 0 0 1 36,39 L12,39 A3,3 0 0 1 9,36 L9,12 A3,3 0 0 1 12,9 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#C6CAD3"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M17,24 L31,24" />
+</vector>

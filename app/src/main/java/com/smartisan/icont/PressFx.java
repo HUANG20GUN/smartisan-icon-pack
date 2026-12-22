@@ -12,7 +12,7 @@ public final class PressFx {
     private PressFx() { }
 
     public static void attach(View v) {
-        attach(v, 0.97f, 1f);
+        attach(v, 0.98f, 1f);
     }
 
     public static void attach(View v, float scale, float alpha) {

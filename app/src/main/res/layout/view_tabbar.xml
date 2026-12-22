@@ -16,8 +16,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingTop="8dp"
-        android:paddingBottom="6dp">
+        android:paddingTop="6dp"
+        android:paddingBottom="4dp">
 
         <LinearLayout
             android:id="@+id/tab0"
@@ -29,11 +29,11 @@
 
             <ImageView
                 android:id="@+id/tabIcon0"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
-                android:padding="10dp"
+                android:padding="11dp"
                 android:src="@drawable/ic_tab_home"
                 android:tint="#868A94" />
 
@@ -58,11 +58,11 @@
 
             <ImageView
                 android:id="@+id/tabIcon1"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
-                android:padding="10dp"
+                android:padding="11dp"
                 android:src="@drawable/ic_tab_icon"
                 android:tint="#868A94" />
 
@@ -87,11 +87,11 @@
 
             <ImageView
                 android:id="@+id/tabIcon2"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
-                android:padding="10dp"
+                android:padding="11dp"
                 android:src="@drawable/ic_tab_wall"
                 android:tint="#868A94" />
 
@@ -116,11 +116,11 @@
 
             <ImageView
                 android:id="@+id/tabIcon3"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
-                android:padding="10dp"
+                android:padding="11dp"
                 android:src="@drawable/ic_tab_sound"
                 android:tint="#868A94" />
 
@@ -145,11 +145,11 @@
 
             <ImageView
                 android:id="@+id/tabIcon4"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
-                android:padding="10dp"
+                android:padding="11dp"
                 android:src="@drawable/ic_tab_me"
                 android:tint="#868A94" />
 

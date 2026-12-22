@@ -1,3 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底栏未选中：不画圆底，只留图标本身，避免五颗灰圆压页面 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="#E2E4EB" />
+    <solid android:color="@android:color/transparent" />
 </shape>
