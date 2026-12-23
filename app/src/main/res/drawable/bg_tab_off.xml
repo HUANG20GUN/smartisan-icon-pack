@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 底栏未选中：不画圆底，只留图标本身，避免五颗灰圆压页面 -->
+<!-- 底栏圆按钮·未选中：面 #ECEEF2 + 1px 描边 #D9DCE3（elevation 在布局里给 2dp） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@android:color/transparent" />
+    <solid android:color="@color/tab_off" />
+    <stroke android:width="1px" android:color="@color/stroke" />
 </shape>

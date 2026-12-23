@@ -78,7 +78,7 @@ public class WallpaperActivity extends Activity {
     private static final int CAT_FOOTPRINT = 9; // 「足迹」= 人物/科技/历史/文艺 四类的合称
 
     private GridView grid;
-    private TextView tabLocal, tabOnline, hint;
+    private TextView tabLocal, tabOnline, hint, status;
     private ImageView emptyIcon;
     private View segPill;                       // 本地/在线分段里的白色滑块
     private LinearLayout wmChips;               // 本地分类胶囊
@@ -130,6 +130,7 @@ public class WallpaperActivity extends Activity {
         tabLocal = (TextView) findViewById(R.id.tabLocal);
         tabOnline = (TextView) findViewById(R.id.tabOnline);
         hint = (TextView) findViewById(R.id.wmHint);
+        status = (TextView) findViewById(R.id.wmStatus);
         emptyIcon = (ImageView) findViewById(R.id.wmEmptyIcon);
         hint.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -146,7 +147,7 @@ public class WallpaperActivity extends Activity {
         Ui.bars(this);
         // 顶栏不再额外垫状态栏高度：内容本来就排在状态栏下面，再加一次会多出一截空白
         Ui.applyFont(this, findViewById(R.id.root));
-        Ui.tabs(this, 2);
+        Ui.tabs(this, 1);
         localCat = keepCat;
         buildLocalChips();
         buildOnlineTabs();
@@ -301,6 +302,7 @@ public class WallpaperActivity extends Activity {
         adapter.notifyDataSetChanged();
         grid.setSelection(0);
         hint.setVisibility(View.GONE);
+        status.setVisibility(View.GONE);
     }
 
     // ---------------- 在线图源分类 ----------------
@@ -402,16 +404,18 @@ public class WallpaperActivity extends Activity {
     }
 
     /** 在线状态的提示：只有在线时才显示这一行 */
+    /** 进度提示：独立一行显示在网格上方，不压在网格底下 */
     private void setHint(String text) {
         if (emptyIcon != null) emptyIcon.setVisibility(View.GONE);
-        hint.setText(text);
-        hint.setTextColor(getResources().getColor(R.color.ink_3));
-        hint.setVisibility(View.VISIBLE);
+        status.setText(text);
+        status.setVisibility(View.VISIBLE);
+        hint.setVisibility(View.GONE);
     }
 
     /** 空结果：一行文案配一个简笔图标，别只留一句灰字 */
     private void setEmptyHint(String text) {
-        if (emptyIcon != null) emptyIcon.setVisibility(View.VISIBLE);
+        if (emptyIcon != null) emptyIcon.setVisibility(View.GONE);
+        status.setVisibility(View.GONE);
         hint.setText(text);
         hint.setTextColor(getResources().getColor(R.color.ink_3));
         hint.setVisibility(View.VISIBLE);
@@ -419,6 +423,7 @@ public class WallpaperActivity extends Activity {
 
     /** 失败时的入口：文字转砖橙，明确告诉用户这一行能点 */
     private void setRetryHint(String text) {
+        status.setVisibility(View.GONE);
         hint.setText(text);
         hint.setTextColor(getResources().getColor(R.color.brick));
         hint.setVisibility(View.VISIBLE);
@@ -634,18 +639,9 @@ public class WallpaperActivity extends Activity {
         public View getView(int pos, View v, ViewGroup parent) {
             if (v == null) v = inf.inflate(R.layout.item_wallpaper, parent, false);
             final Wm w = items.get(pos);
-            // 缩略图按壁纸原比例（竖图）定高度，整张图都能看到，不裁切
-            View frame = v.findViewById(R.id.wmFrame);
+            // 格高固定 182dp（布局里写死）：首帧就是最终高度，加载前后不跳；占位图按同一尺寸画
             int cw = grid.getColumnWidth();
-            int h = 0;
-            if (cw > 0) {
-                h = cw * 1948 / 1080;
-                ViewGroup.LayoutParams lp = frame.getLayoutParams();
-                if (lp.height != h) {
-                    lp.height = h;
-                    frame.setLayoutParams(lp);
-                }
-            }
+            int h = dp(182);
             ImageView iv = (ImageView) v.findViewById(R.id.wmThumb);
             TextView tv = (TextView) v.findViewById(R.id.wmName);
             iv.animate().cancel();

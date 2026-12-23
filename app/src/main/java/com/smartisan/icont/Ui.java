@@ -31,11 +31,12 @@ import android.widget.TextView;
  */
 final class Ui {
 
-    private static final int[] TAB_ROOT = {R.id.tab0, R.id.tab1, R.id.tab2, R.id.tab3, R.id.tab4};
-    private static final int[] TAB_ICON = {R.id.tabIcon0, R.id.tabIcon1, R.id.tabIcon2, R.id.tabIcon3, R.id.tabIcon4};
-    private static final int[] TAB_LABEL = {R.id.tabLabel0, R.id.tabLabel1, R.id.tabLabel2, R.id.tabLabel3, R.id.tabLabel4};
+    /** 底栏四项：首页 0 / 壁纸 1 / 铃声 2 / 我的 3。图标页不占底栏，入口在「我的 › 素材」 */
+    private static final int[] TAB_ROOT = {R.id.tab0, R.id.tab1, R.id.tab2, R.id.tab3};
+    private static final int[] TAB_ICON = {R.id.tabIcon0, R.id.tabIcon1, R.id.tabIcon2, R.id.tabIcon3};
+    private static final int[] TAB_LABEL = {R.id.tabLabel0, R.id.tabLabel1, R.id.tabLabel2, R.id.tabLabel3};
     private static final Class<?>[] TAB_TARGET = {
-            MainActivity.class, IconActivity.class, WallpaperActivity.class, SoundActivity.class, MineActivity.class};
+            MainActivity.class, WallpaperActivity.class, SoundActivity.class, MineActivity.class};
     // ---------------- 动画：全应用统一的一组时长，各处引用，不再各写各的数字 ----------------
     /** 图片解码完成后的淡入 */
     static final int FADE_MS = 200;
@@ -49,9 +50,13 @@ final class Ui {
     static final int PAGE_OUT_MS = 260;
 
     /** 底栏选中项长出来的时长 */
-    static final int TAB_MS = 150;
-    private static final int OFF_COLOR = Color.parseColor("#868A94");
-    private static final int ON_COLOR = Color.parseColor("#5F636C");
+    static final int TAB_MS = 180;
+    /** 底栏未选中图标灰 */
+    private static final int OFF_COLOR = Color.parseColor("#8A8F99");
+    /** 底栏未选中文字灰（与图标同色） */
+    private static final int ON_COLOR = Color.parseColor("#8A8F99");
+    /** 底栏选中文字橙 */
+    private static final int TAB_ON_TEXT = Color.parseColor("#EA7D45");
 
     /** 界面字体：0 HarmonyOS Sans，1 阿里巴巴普惠体，2 系统默认 */
     static final String PREFS = "ui";
@@ -175,13 +180,13 @@ final class Ui {
             icon.getBackground().setAlpha(255);
             icon.setColorFilter(on ? Color.WHITE : OFF_COLOR);
             TextView label = (TextView) a.findViewById(TAB_LABEL[i]);
-            label.setTextColor(on ? a.getResources().getColor(R.color.brick) : ON_COLOR);
+            label.setTextColor(on ? TAB_ON_TEXT : ON_COLOR);
             bold(label, on);
             if (on && !skipTabAnim) {
-                // 选中项：150ms 从 0.9 长到 1.0，克制的一下，不弹跳
+                // 选中项：180ms 从 0.94 长到 1.0，轻缩放一下
                 icon.setAlpha(1f);
-                icon.setScaleX(0.9f);
-                icon.setScaleY(0.9f);
+                icon.setScaleX(0.94f);
+                icon.setScaleY(0.94f);
                 icon.animate().scaleX(1f).scaleY(1f)
                         .setDuration(TAB_MS).setInterpolator(Fx.EASE).start();
             } else {
@@ -212,7 +217,7 @@ final class Ui {
         final ImageView newIcon = (ImageView) a.findViewById(TAB_ICON[to]);
         final TextView oldLabel = (TextView) a.findViewById(TAB_LABEL[from]);
         final TextView newLabel = (TextView) a.findViewById(TAB_LABEL[to]);
-        final int brick = a.getResources().getColor(R.color.brick);
+        final int brick = TAB_ON_TEXT;
 
         // 旧的橙圆淡出，露出下面的灰圆：灰圆做底，上面叠一个橙色圆做淡出
         oldIcon.setBackgroundResource(R.drawable.bg_tab_off);
@@ -238,9 +243,9 @@ final class Ui {
         Fx.tint(newIcon, OFF_COLOR, Color.WHITE, 200);
         Fx.color(newLabel, ON_COLOR, brick, 200);
         bold(newLabel, true);
-        newIcon.setScaleX(0.86f);
-        newIcon.setScaleY(0.86f);
-        newIcon.animate().scaleX(1f).scaleY(1f).setDuration(280).setInterpolator(Fx.SPRING).start();
+        newIcon.setScaleX(0.94f);
+        newIcon.setScaleY(0.94f);
+        newIcon.animate().scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(Fx.EASE).start();
 
         newIcon.postDelayed(new Runnable() {
             @Override public void run() {
@@ -271,7 +276,7 @@ final class Ui {
     static TextView chip(Context c, String text, boolean pill) {
         TextView tv = new TextView(c);
         tv.setText(text);
-        tv.setTextSize(13f);
+        tv.setTextSize(15f);
         tv.setSingleLine();
         tv.setGravity(Gravity.CENTER);
         tv.setLayoutParams(new LinearLayout.LayoutParams(
@@ -293,34 +298,28 @@ final class Ui {
     /** 选中：橙色渐变胶囊 + 白色中黑；未选中：只有一行灰字。边距跟着一起动画，邻居平滑让位 */
     static void chipStyle(TextView tv, boolean on) {
         Context c = tv.getContext();
-        tv.setMinHeight(dp(c, 32));
-        bold(tv, on);
+        tv.setMinHeight(dp(c, CHIP_H_DP));
+        bold(tv, false);
         ViewGroup.LayoutParams lp0 = tv.getLayoutParams();
         if (!(lp0 instanceof LinearLayout.LayoutParams)) return;
         final LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) lp0;
-        lp.height = dp(c, 32);
+        lp.height = dp(c, CHIP_H_DP);
 
         ChipAnim ca = (ChipAnim) tv.getTag();
         if (ca == null) { ca = new ChipAnim(); tv.setTag(ca); }
         final boolean pill = ca.pill;
-        if (pill) {
-            // 药丸：白底 ↔ 橙色渐变，尺寸不变，不会互相挤
-            tv.setBackgroundResource(on ? R.drawable.bg_chip_on : R.drawable.bg_chip_off);
-            tv.setTextColor(Color.parseColor(on ? "#FFFFFF" : "#5F636C"));
-        } else {
-            tv.setBackgroundResource(on ? R.drawable.bg_chip_on : 0);
-            tv.setTextColor(Color.parseColor(on ? "#FFFFFF" : "#5F636C"));
-        }
+        // 选中 = #EFF0F4 胶囊 + 深字；未选中 = 灰字无底（pill 参数只为兼容旧调用保留）
+        tv.setBackgroundResource(on ? R.drawable.bg_chip_on : R.drawable.bg_chip_off);
+        tv.setTextColor(Color.parseColor(on ? "#2B2D31" : "#8A8F99"));
         if (ca.a != null) ca.a.cancel();
         final ChipAnim fin = ca;
         final TextView ftv = tv;
         final float target = on ? 1f : 0f;
-        if (pill || Math.abs(fin.t - target) < 0.001f) {
-            applyChip(pill ? 1f : fin.t, ftv, lp);
-            if (pill) { fin.t = 0f; }
+        if (Math.abs(fin.t - target) < 0.001f) {
+            applyChip(fin.t, ftv, lp);
         } else {
             fin.a = ValueAnimator.ofFloat(fin.t, target);
-            fin.a.setDuration(220);
+            fin.a.setDuration(180);
             fin.a.setInterpolator(Fx.EASE);
             fin.a.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
                 @Override public void onAnimationUpdate(ValueAnimator an) {
@@ -333,9 +332,9 @@ final class Ui {
         if (on) {
             // 新选中的胶囊轻轻展开一点，再回到原尺寸
             tv.animate().cancel();
-            tv.setScaleX(0.94f);
-            tv.setScaleY(0.94f);
-            tv.animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(Fx.SPRING).start();
+            tv.setScaleX(0.98f);
+            tv.setScaleY(0.98f);
+            tv.animate().scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(Fx.EASE).start();
         } else {
             tv.animate().cancel();
             tv.setScaleX(1f);
@@ -343,17 +342,20 @@ final class Ui {
         }
     }
 
-    /** t = 0 收起（左右 8dp，右间距 6dp）；t = 1 展开（左右 15dp，右间距 14dp） */
+    /** 分类胶囊高度 */
+    private static final int CHIP_H_DP = 32;
+
+    /** t = 0 收起：左右 10dp 内边距、无外边距；t = 1 展开：左右 16dp、左右各 -6dp 外边距（文字边缘间距恒为 20dp） */
     private static void applyChip(float t, TextView tv, LinearLayout.LayoutParams lp) {
-        if (t >= 1f && ((ChipAnim) tv.getTag()).pill) {
-            tv.setPadding(dp(tv.getContext(), 14), 0, dp(tv.getContext(), 14), 0);
-            lp.rightMargin = dp(tv.getContext(), 8);
-        } else {
-            int side = Math.round(8 + 7 * t);
-            tv.setPadding(side, 0, side, 0);
-            lp.rightMargin = Math.round(6 + 8 * t);
+        Context c = tv.getContext();
+        int side = dp(c, Math.round(10 + 6 * t));
+        tv.setPadding(side, 0, side, 0);
+        // 不再用负外边距抵消展开量：滚动容器已 clipToPadding=false，胶囊展开完整显示
+        if (lp.leftMargin != 0 || lp.rightMargin != 0) {
+            lp.leftMargin = 0;
+            lp.rightMargin = 0;
+            tv.setLayoutParams(lp);
         }
-        tv.setLayoutParams(lp);
     }
 
     // ---------------- 弹层 ----------------
@@ -390,7 +392,7 @@ final class Ui {
         card.setPadding(dp(a, 22), dp(a, 22), dp(a, 22), dp(a, 20));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.WHITE);
-        bg.setCornerRadius(dp(a, 20));
+        bg.setCornerRadius(dp(a, 12));
         card.setBackground(bg);
 
         TextView t = new TextView(a);
@@ -403,9 +405,9 @@ final class Ui {
         if (body != null) {
             TextView b = new TextView(a);
             b.setText(body);
-            b.setTextSize(13.5f);
-            b.setTextColor(a.getResources().getColor(R.color.ink_2));
-            b.setLineSpacing(dp(a, 5), 1f);
+            b.setTextSize(14f);
+            b.setTextColor(a.getResources().getColor(R.color.body));
+            b.setLineSpacing(0f, 1.5f);
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             bp.topMargin = dp(a, 12);
@@ -413,10 +415,10 @@ final class Ui {
 
             TextView ok = new TextView(a);
             ok.setText(a.getString(R.string.done));
-            ok.setTextSize(14f);
+            ok.setTextSize(16f);
             ok.setTextColor(Color.WHITE);
             ok.setGravity(Gravity.CENTER);
-            ok.setBackgroundResource(R.drawable.bg_orange_pill);
+            ok.setBackgroundResource(R.drawable.bg_btn_primary);
             ok.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { dismissCard(dlg, root, card); }
             });
@@ -471,8 +473,8 @@ final class Ui {
 
             TextView cancel = new TextView(a);
             cancel.setText("取消");
-            cancel.setTextSize(14f);
-            cancel.setTextColor(a.getResources().getColor(R.color.ink_2));
+            cancel.setTextSize(16f);
+            cancel.setTextColor(a.getResources().getColor(R.color.body));
             cancel.setGravity(Gravity.CENTER);
             cancel.setBackgroundResource(R.drawable.bg_btn_ghost);
             cancel.setOnClickListener(new View.OnClickListener() {
@@ -618,14 +620,14 @@ final class Ui {
         card.setClickable(true);   // 卡片自己吃掉点击，只有点空白才算取消
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.WHITE);
-        bg.setCornerRadius(dp(a, 18));
+        bg.setCornerRadius(dp(a, 12));
         card.setBackground(bg);
         int pad = dp(a, 22);
         card.setPadding(pad, dp(a, 20), pad, dp(a, 14));
 
         TextView head = new TextView(a);
         head.setText(title);
-        head.setTextSize(16f);
+        head.setTextSize(17f);
         head.setTextColor(a.getResources().getColor(R.color.ink));
         head.setTypeface(Typeface.DEFAULT_BOLD);
         head.setIncludeFontPadding(false);
@@ -633,8 +635,8 @@ final class Ui {
 
         TextView text = new TextView(a);
         text.setText(body);
-        text.setTextSize(12.5f);
-        text.setTextColor(a.getResources().getColor(R.color.ink_3));
+        text.setTextSize(14f);
+        text.setTextColor(a.getResources().getColor(R.color.body));
         text.setLineSpacing(dp(a, 4), 1f);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -651,25 +653,28 @@ final class Ui {
 
         TextView cancel = new TextView(a);
         cancel.setText("取消");
-        cancel.setTextSize(13.5f);
-        cancel.setTextColor(a.getResources().getColor(R.color.ink_3));
+        cancel.setTextSize(16f);
+        cancel.setTextColor(a.getResources().getColor(R.color.body));
         cancel.setGravity(Gravity.CENTER);
-        cancel.setPadding(dp(a, 14), dp(a, 9), dp(a, 14), dp(a, 9));
+        cancel.setPadding(dp(a, 18), 0, dp(a, 18), 0);
+        cancel.setBackgroundResource(R.drawable.bg_btn_ghost);
         cancel.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { dismissCard(dlg, root, card); }
         });
-        row.addView(cancel);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(a, 44));
+        row.addView(cancel, clp);
 
         TextView ok = new TextView(a);
         ok.setText(okText);
-        ok.setTextSize(13.5f);
+        ok.setTextSize(16f);
         ok.setTextColor(Color.WHITE);
         ok.setGravity(Gravity.CENTER);
-        ok.setBackgroundResource(R.drawable.bg_orange_pill);
-        ok.setPadding(dp(a, 18), dp(a, 9), dp(a, 18), dp(a, 9));
+        ok.setBackgroundResource(R.drawable.bg_btn_primary);
+        ok.setPadding(dp(a, 18), 0, dp(a, 18), 0);
         LinearLayout.LayoutParams okp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        okp.leftMargin = dp(a, 8);
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(a, 44));
+        okp.leftMargin = dp(a, 10);
         ok.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 dismissCard(dlg, root, card);

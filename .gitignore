@@ -16,3 +16,4 @@ keystore/
 # Python 缓存
 __pycache__/
 *.pyc
+*.apk.sha256

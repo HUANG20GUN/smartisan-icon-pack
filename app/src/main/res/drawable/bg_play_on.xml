@@ -1,3 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 播放中：面仍是白 + 1px 描边，只有三角变橙（颜色由代码 colorFilter 给） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <gradient android:type="linear" android:angle="315" android:startColor="@color/brick_light" android:endColor="@color/brick" />
+    <solid android:color="@color/card" />
+    <stroke android:width="1px" android:color="@color/stroke" />
 </shape>

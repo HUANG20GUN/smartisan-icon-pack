@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 列表行分隔线：1px #DFE2E8，左右内缩 14dp，两端 4dp 菱形点（见 divider_row）。4dp 高是为容纳菱形点 -->
+<View xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="4dp"
+    android:layout_marginStart="14dp"
+    android:layout_marginEnd="14dp"
+    android:background="@drawable/divider_row" />

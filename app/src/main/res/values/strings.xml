@@ -40,7 +40,7 @@
     <string name="home_title">补齐系统应用的图标</string>
     <string name="home_body">图标包要生效，必须知道每个应用的「包名/Activity」组件名。系统应用（时钟、计算器、文件管理、浏览器、便签、天气、录音、指南针…）各品牌写法都不一样，公开数据里没有你这台机器的记录，所以一个都没匹配上。\n下面按钮会把本机全部应用的组件清单复制出来，发给我就能按真实组件精确补齐，重装即生效，不用换桌面。</string>
     <string name="export_button">导出本机组件清单</string>
-    <string name="info_title">说明</string>
+    <string name="info_title">设计说明</string>
     <string name="info_back">‹ 返回</string>
     <string name="info_entry">说明 · 这个包怎么用、映射到哪一步了 ›</string>
     <string name="wm_title">壁纸</string>
@@ -174,6 +174,15 @@
     <string name="mine_cache">缓存</string>
     <string name="mine_auto_check">自动检查更新</string>
     <string name="mine_crash_log">崩溃日志</string>
+    <string name="mine_icons">图标库</string>
+    <string name="mine_design">设计说明</string>
+    <string name="mine_cache_clear">缓存清理</string>
+    <string name="mine_group_assets">素材</string>
+    <string name="mine_group_settings">设置</string>
+    <string name="mine_group_storage">存储</string>
+    <string name="mine_group_about">关于</string>
+    <string name="close">关闭</string>
+    <string name="sound_empty_short">还没有铃声，点右上角「＋」导入</string>
     <string name="switch_on">开</string>
     <string name="switch_off">关</string>
     <string name="footprint_auto_on">已开启，每天凌晨自动换成当日足迹</string>

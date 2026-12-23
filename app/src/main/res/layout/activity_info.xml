@@ -5,46 +5,52 @@
     android:background="@color/paper"
     android:orientation="vertical">
 
+    <!-- 顶栏：52dp，面 #F2F3F8，底 1px 分隔线；左 44×36 白面返回键，距屏边 12dp -->
     <LinearLayout
         android:id="@+id/infoHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/paper"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="12dp">
+        android:background="@color/bar"
+        android:orientation="vertical">
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp">
 
-        <TextView
-            android:id="@+id/btnBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_sq_white"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:text="‹"
-            android:textColor="@color/ink_2"
-            android:textSize="24sp" />
+            <TextView
+                android:id="@+id/infoTitle"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingStart="56dp"
+                android:paddingEnd="56dp"
+                android:text="@string/info_title"
+                android:textColor="@color/ink"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/infoTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="@string/info_title"
-            android:textColor="@color/ink"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/btnBack"
+                android:layout_width="44dp"
+                android:layout_height="36dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/bg_btn_mini"
+                android:contentDescription="@string/back"
+                android:elevation="1dp"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp"
+                android:src="@drawable/ic_back" />
+        </FrameLayout>
 
         <View
-            android:layout_width="40dp"
-            android:layout_height="1dp" />
+            android:layout_width="match_parent"
+            android:layout_height="1px"
+            android:background="@color/line" />
     </LinearLayout>
 
     <ScrollView
@@ -59,12 +65,12 @@
             android:id="@+id/infoText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:lineSpacingExtra="7dp"
-            android:paddingStart="20dp"
-            android:paddingTop="20dp"
-            android:paddingEnd="20dp"
+            android:lineSpacingMultiplier="1.5"
+            android:paddingStart="14dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="14dp"
             android:paddingBottom="40dp"
-            android:textColor="@color/ink"
-            android:textSize="13.5sp" />
+            android:textColor="@color/body"
+            android:textSize="14sp" />
     </ScrollView>
 </LinearLayout>

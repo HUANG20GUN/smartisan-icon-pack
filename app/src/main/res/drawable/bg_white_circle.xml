@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 首页「换一张」：白色圆 38dp -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="#E8FFFFFF" />
+    <solid android:color="@color/white" />
 </shape>

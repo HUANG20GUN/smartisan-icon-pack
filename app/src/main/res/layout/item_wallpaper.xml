@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 一张壁纸：白边书封式缩略图 + 名称。按压反馈由列表统一处理（Fx.listPress） -->
+<!-- 一张壁纸：白框 3dp 圆角 4dp elevation 1dp，格高 182dp（2:3）；标题 13sp #8A8F99，标题区 22dp -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wmItem"
     android:layout_width="match_parent"
@@ -9,10 +9,10 @@
     <FrameLayout
         android:id="@+id/wmFrame"
         android:layout_width="match_parent"
-        android:layout_height="196dp"
+        android:layout_height="182dp"
         android:background="@drawable/bg_thumb_frame"
-        android:elevation="2dp"
-        android:padding="2dp">
+        android:elevation="1dp"
+        android:padding="3dp">
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -32,11 +32,10 @@
     <TextView
         android:id="@+id/wmName"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_height="22dp"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
         android:textColor="@color/ink_2"
-        android:textSize="13sp" />
+        android:textSize="12sp" />
 </LinearLayout>

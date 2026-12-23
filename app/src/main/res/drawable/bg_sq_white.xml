@@ -1,4 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 弹出卡：白卡圆角 12dp（图标详情卡 / 说明卡 / 更新卡共用） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/white" />
+    <solid android:color="@color/card" />
     <corners android:radius="12dp" />
+    <stroke android:width="1px" android:color="@color/stroke" />
 </shape>

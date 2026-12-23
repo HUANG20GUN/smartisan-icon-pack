@@ -1,8 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 主按钮：按下变深一档，投影不再另画（按下态统一缩放 0.98 由 PressFx 负责） -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/brick_deep" />
-            <corners android:radius="21dp" />
+            <solid android:color="#D96F3C" />
+            <corners android:radius="8dp" />
         </shape>
     </item>
     <item android:drawable="@drawable/bg_orange_pill" />

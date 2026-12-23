@@ -1,19 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 冷灰底 + 纯白卡 + 橙色渐变，取色自一卒听库的界面截图 -->
-    <color name="paper">#E4E7ED</color>
-    <color name="paper_deep">#D8DCE4</color>
-    <color name="bar">#F1F2F6</color>
+    <!-- ===== 细红线 UI 重做配色（以一卒听库截图实测为准，全工程只认这一套） ===== -->
+    <!-- 页面底 / 分类带 -->
+    <color name="paper">#E0E4E7</color>
+    <!-- 图片未加载时的占位底 -->
+    <color name="paper_deep">#D9DCE3</color>
+    <!-- 顶栏面 / 底栏面 / 状态栏 / 导航栏（状态栏用深色图标） -->
+    <color name="bar">#F2F3F8</color>
+    <!-- 白卡 / 搜索框 / 白按钮 -->
     <color name="card">#FCFDFF</color>
-    <color name="ink">#1A1B1D</color>
-    <color name="ink_2">#5F636C</color>
-    <color name="ink_3">#8C909A</color>
-    <color name="brick">#FC7732</color>
-    <color name="brick_deep">#EE5F1E</color>
-    <color name="brick_light">#FFA24C</color>
-    <color name="line">#ECEEF3</color>
+    <!-- 标题 -->
+    <color name="ink">#2B2D31</color>
+    <!-- 正文 -->
+    <color name="body">#3A3D42</color>
+    <!-- 次要文字 / 图标灰 -->
+    <color name="ink_2">#8A8F99</color>
+    <!-- 说明文字 -->
+    <color name="ink_3">#9AA0AA</color>
+    <!-- 橙色强调：只给主操作、选中态、关键数字。三个旧名指向同一个值，旧的强渐变随之消失 -->
+    <color name="brick">#EA7D45</color>
+    <color name="brick_deep">#EA7D45</color>
+    <color name="brick_light">#EA7D45</color>
+    <!-- 分隔线 -->
+    <color name="line">#DFE2E8</color>
+    <!-- 卡片与按钮描边 -->
+    <color name="stroke">#D9DCE3</color>
+    <!-- 选中分类胶囊底 -->
+    <color name="chip_sel">#EFF0F4</color>
+    <!-- 底栏未选中圆按钮面 -->
+    <color name="tab_off">#ECEEF2</color>
+    <!-- 列表分隔线两端的小菱形点 -->
+    <color name="dot">#C9CDD6</color>
     <color name="white">#FFFFFF</color>
     <color name="scrim">#000000</color>
     <color name="press">#0D000000</color>
     <color name="ic_launcher_background">#161618</color>
+
+    <!-- ===== 以下为已停用的拟物令牌：保留文件、当前无任何引用，不要在新 UI 里使用 ===== -->
+    <!-- 凸起：顶边白高光 60%、底边暗线 12%、投影 15% -->
+    <color name="hi_light">#99FFFFFF</color>
+    <color name="hi_shadow">#1F000000</color>
+    <color name="shadow_soft">#26000000</color>
+    <!-- 凹陷：顶部内侧深 8%、底部内侧白 55% -->
+    <color name="groove_dark">#0E000000</color>
+    <color name="groove_light">#62FFFFFF</color>
+    <!-- 描边加深一档，卡片 1px 边用 -->
+    <color name="line_deep">#DDE1E9</color>
+    <!-- 栏与页面底的两端渐变，差值控制在 3% 明度内 -->
+    <color name="bar_top">#F1F3F7</color>
+    <color name="bar_bottom">#E9EBF0</color>
+    <color name="tab_top">#F4F5F8</color>
+    <color name="tab_bottom">#E7E9EF</color>
+    <color name="page_top">#E7E9EF</color>
+    <color name="page_bottom">#E1E4EA</color>
+    <!-- 卡片面：上白下极淡，靠这一点点渐变做「面」而不是「纸片」 -->
+    <color name="card_top">#FFFFFF</color>
+    <color name="card_bottom">#F6F8FB</color>
+    <color name="well">#E8EAF0</color>
 </resources>

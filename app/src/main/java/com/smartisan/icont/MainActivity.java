@@ -76,12 +76,11 @@ public class MainActivity extends Activity implements View.OnClickListener {
                     lp.height = h;
                     clip.setLayoutParams(lp);
                 }
-                // 竖图比 4:5 高得多，居中裁会把主体裁掉一半；把图放大 35% 贴顶，等于裁切锚点上移
+                // 图按 4:5 宽度铺满、居中裁切：足迹图主体多在下半部，贴顶裁会把人裁掉（辛普森）
                 View img = findViewById(R.id.heroImage);
                 android.view.ViewGroup.LayoutParams ip = img.getLayoutParams();
-                int ih = Math.round(h * 1.35f);
-                if (ip.height != ih) {
-                    ip.height = ih;
+                if (ip.height != h) {
+                    ip.height = h;
                     img.setLayoutParams(ip);
                 }
             }
@@ -264,7 +263,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundResource(R.drawable.bg_thumb_frame_sm);
-        frame.setPadding(Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2));
+        frame.setPadding(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
         frame.setElevation(Ui.dp(this, 1));
         col.addView(frame, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 150)));
@@ -277,7 +276,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
         final ImageView thumb = new ImageView(this);
         thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        Bitmap ph = Thumbs.placeholder(r[0], Ui.dp(this, 108), Ui.dp(this, 142));
+        Bitmap ph = Thumbs.placeholder(r[0], Ui.dp(this, 104), Ui.dp(this, 138));
         if (ph != null) thumb.setImageBitmap(ph);
         clip.addView(thumb, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

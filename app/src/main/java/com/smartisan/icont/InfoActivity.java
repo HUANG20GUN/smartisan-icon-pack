@@ -39,10 +39,12 @@ public class InfoActivity extends Activity {
         String doc = getIntent().getStringExtra("doc");
         String title = getIntent().getStringExtra("title");
         ((TextView) findViewById(R.id.infoTitle)).setText(
-                title == null ? getString(R.string.mine_changelog) : title);
+                title == null ? getString(R.string.info_title) : title);
 
         TextView body = (TextView) findViewById(R.id.infoText);
-        body.setText(render(readAsset(doc == null ? "readme.md" : doc)));
+        // 带 text 的直接显示这段文字（设计说明），否则读 assets 里的 md
+        String text = getIntent().getStringExtra("text");
+        body.setText(text != null ? text : render(readAsset(doc == null ? "readme.md" : doc)));
         Ui.applyFont(this, findViewById(R.id.root));
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {

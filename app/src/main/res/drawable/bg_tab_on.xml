@@ -1,24 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 底栏选中圆：橙色渐变打底，顶部一道柔和高光，1dp 极淡描边收住边缘，做出且听那种立体的纸质感 -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="oval">
-            <gradient
-                android:angle="270"
-                android:endColor="@color/brick_deep"
-                android:startColor="@color/brick_light"
-                android:type="linear" />
-            <stroke android:width="1dp" android:color="#1A000000" />
-        </shape>
-    </item>
-
-    <item
-        android:bottom="19dp"
-        android:left="8dp"
-        android:right="8dp"
-        android:top="3dp">
-        <shape android:shape="oval">
-            <solid android:color="#33FFFFFF" />
-        </shape>
-    </item>
-</layer-list>
+<!-- 底栏圆按钮·选中：橙渐变 #EE9F52 → #CF6D46 自上而下，白图标 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient android:type="linear" android:angle="270"
+        android:startColor="#EE9F52" android:endColor="#CF6D46" />
+</shape>

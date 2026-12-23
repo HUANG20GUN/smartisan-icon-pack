@@ -156,7 +156,7 @@ public class App extends Application {
         TextView title = new TextView(a);
         title.setText("上次打开时出了错\n请把这一屏截图发我");
         title.setTextSize(19f);
-        title.setTextColor(Color.parseColor("#1A1B1D"));
+        title.setTextColor(Color.parseColor("#2B2D31"));
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title);
 
@@ -166,7 +166,7 @@ public class App extends Application {
         go.setTextColor(Color.WHITE);
         go.setGravity(Gravity.CENTER);
         go.setPadding(0, 22, 0, 22);
-        go.setBackgroundColor(Color.parseColor("#FC7732"));
+        go.setBackgroundColor(Color.parseColor("#EA7D45"));
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-1, -2);
         gp.topMargin = 24;
         root.addView(go, gp);
@@ -182,7 +182,7 @@ public class App extends Application {
         body.setText(text);
         body.setTextSize(11f);
         body.setTypeface(Typeface.MONOSPACE);
-        body.setTextColor(Color.parseColor("#44474D"));
+        body.setTextColor(Color.parseColor("#3A3D42"));
         ScrollView scroll = new ScrollView(a);
         scroll.addView(body);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, 0);

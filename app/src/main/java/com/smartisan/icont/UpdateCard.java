@@ -46,10 +46,10 @@ final class UpdateCard {
 
         final LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(Ui.dp(a, 22), Ui.dp(a, 22), Ui.dp(a, 22), Ui.dp(a, 20));
+        card.setPadding(Ui.dp(a, 20), Ui.dp(a, 20), Ui.dp(a, 20), Ui.dp(a, 20));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.WHITE);
-        bg.setCornerRadius(Ui.dp(a, 20));
+        bg.setCornerRadius(Ui.dp(a, 12));
         card.setBackground(bg);
         card.setClickable(true);
 
@@ -75,9 +75,9 @@ final class UpdateCard {
         if (notes.length() > 0) {
             final TextView body = new TextView(a);
             body.setText(notes);
-            body.setTextSize(13.5f);
+            body.setTextSize(14f);
             body.setTextColor(a.getResources().getColor(R.color.ink_2));
-            body.setLineSpacing(Ui.dp(a, 5), 1f);
+            body.setLineSpacing(0f, 1.5f);
             // 说明可能很长（一版写了一堆细节），塞进限高 180dp 的滚动区；
             // 短的时候按内容自适应，滚动区自己也是可点的，点在正文上不会被当成点空白关卡片
             final ScrollView sc = new ScrollView(a);
@@ -105,10 +105,10 @@ final class UpdateCard {
 
         final TextView go = new TextView(a);
         go.setText(a.getString(R.string.update_download));
-        go.setTextSize(14f);
+        go.setTextSize(16f);
         go.setTextColor(Color.WHITE);
         go.setGravity(Gravity.CENTER);
-        go.setBackgroundResource(R.drawable.bg_orange_pill);
+        go.setBackgroundResource(R.drawable.bg_btn_primary);
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 44));
         gp.topMargin = Ui.dp(a, 18);
@@ -117,8 +117,8 @@ final class UpdateCard {
 
         TextView later = new TextView(a);
         later.setText(a.getString(R.string.update_later));
-        later.setTextSize(14f);
-        later.setTextColor(a.getResources().getColor(R.color.ink_2));
+        later.setTextSize(16f);
+        later.setTextColor(a.getResources().getColor(R.color.body));
         later.setGravity(Gravity.CENTER);
         later.setBackgroundResource(R.drawable.bg_btn_ghost);
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(

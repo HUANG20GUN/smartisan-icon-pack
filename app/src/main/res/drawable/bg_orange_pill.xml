@@ -1,4 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 主按钮面：橙底 #EA7D45，圆角 8dp（高 44dp 由布局给） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:type="linear" android:angle="315" android:startColor="@color/brick_light" android:endColor="@color/brick" />
-    <corners android:radius="21dp" />
+    <solid android:color="@color/brick" />
+    <corners android:radius="8dp" />
 </shape>

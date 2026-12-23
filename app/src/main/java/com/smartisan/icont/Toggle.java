@@ -22,8 +22,8 @@ public class Toggle extends View {
         void onChanged(Toggle t, boolean on);
     }
 
-    private static final int TRACK_ON = 0xFFFC7732;   // brick
-    private static final int TRACK_OFF = 0xFFD5D9E1;  // 关掉的浅灰
+    private static final int TRACK_ON = 0xFFEA7D45;   // 橙色强调
+    private static final int TRACK_OFF = 0xFFD9DCE3;  // 关掉：与描边同灰
     private static final int THUMB = 0xFFFFFFFF;
     private static final int ANIM_MS = 150;
 

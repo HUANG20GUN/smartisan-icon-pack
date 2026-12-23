@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 顶栏按钮：44×36dp，白面 + 1px 描边，圆角 8dp（elevation 1dp 在布局里给） -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#F1F3F7" />
+            <corners android:radius="8dp" />
+            <stroke android:width="1px" android:color="@color/stroke" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/card" />
+            <corners android:radius="8dp" />
+            <stroke android:width="1px" android:color="@color/stroke" />
+        </shape>
+    </item>
+</selector>

@@ -1,31 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 一条铃声：名称 + 右侧圆形播放键。分类信息由分组标题给，行内不再重复 -->
+<!-- 一条铃声：行高 56dp。左播放圆 38dp（白面+1px 描边，三角灰/播放中橙），标题 16sp 一行，
+     右侧「设为」胶囊 28dp（橙 12% 底 + 橙字 13sp），距右卡边 12dp；标题与胶囊间留 10dp 不互相挤压 -->
 <com.smartisan.icont.PressLinear xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/soundRowRoot"
     android:layout_width="match_parent"
-    android:layout_height="60dp"
+    android:layout_height="52dp"
     android:background="@null"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp">
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp">
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/soundPlay"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="@drawable/bg_play_off"
+        android:contentDescription="@null"
+        android:elevation="1dp"
+        android:padding="10dp"
+        android:src="@drawable/ic_play" />
+
+    <TextView
+        android:id="@+id/soundName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/soundName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/ink"
-            android:textSize="15sp" />
-
-    </LinearLayout>
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/ink"
+        android:textSize="15sp" />
 
     <TextView
         android:id="@+id/soundSet"
@@ -38,15 +43,6 @@
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
         android:text="@string/sound_set"
-        android:textColor="@color/brick_deep"
-        android:textSize="12sp" />
-
-    <ImageView
-        android:id="@+id/soundPlay"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_marginStart="10dp"
-        android:contentDescription="@null"
-        android:padding="5dp"
-        android:src="@drawable/ic_play" />
+        android:textColor="@color/brick"
+        android:textSize="13sp" />
 </com.smartisan.icont.PressLinear>

@@ -36,7 +36,7 @@ public class MineActivity extends Activity implements View.OnClickListener {
 
         Ui.bars(this);
         Ui.applyFont(this, findViewById(R.id.root));
-        Ui.tabs(this, 4);
+        Ui.tabs(this, 3);
 
         try {
             ((TextView) findViewById(R.id.mineVersion)).setText(
@@ -56,6 +56,19 @@ public class MineActivity extends Activity implements View.OnClickListener {
         findViewById(R.id.rowCache).setOnClickListener(this);
         findViewById(R.id.rowAutoCheck).setOnClickListener(this);
         findViewById(R.id.rowCrash).setOnClickListener(this);
+        findViewById(R.id.rowIcons).setOnClickListener(this);
+        findViewById(R.id.rowDesign).setOnClickListener(this);
+        // 图标库右侧值：数 R.drawable 里 icon_* 的个数（和图标页清单同源），数不到就只留箭头
+        int iconCount = 0;
+        for (java.lang.reflect.Field f : R.drawable.class.getFields()) {
+            if (f.getName().startsWith("icon_")) iconCount++;
+        }
+        TextView iconsValue = (TextView) findViewById(R.id.iconsValue);
+        if (iconCount > 0) {
+            iconsValue.setText(getString(R.string.icon_total, iconCount));
+        } else {
+            iconsValue.setVisibility(View.GONE);
+        }
         // 白卡里的文字行：按下浮出一层浅灰，不用缩放
         ((PressLinear) findViewById(R.id.rowFont)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowGuide)).setHighlight(true);
@@ -66,6 +79,8 @@ public class MineActivity extends Activity implements View.OnClickListener {
         ((PressLinear) findViewById(R.id.rowCache)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowAutoCheck)).setHighlight(true);
         ((PressLinear) findViewById(R.id.rowCrash)).setHighlight(true);
+        ((PressLinear) findViewById(R.id.rowIcons)).setHighlight(true);
+        ((PressLinear) findViewById(R.id.rowDesign)).setHighlight(true);
 
         ((TextView) findViewById(R.id.updateValue)).setText(
                 getString(R.string.update_current, Updater.currentVersion(this)));
@@ -117,7 +132,15 @@ public class MineActivity extends Activity implements View.OnClickListener {
     @Override
     public void onClick(View v) {
         int id = v.getId();
-        if (id == R.id.rowFont) {
+        if (id == R.id.rowIcons) {
+            startActivity(new Intent(this, IconActivity.class));
+        } else if (id == R.id.rowDesign) {
+            // 设计说明：进说明页；正文先复用现有「图标包怎么用 + 注意事项」两段文案
+            Intent i = new Intent(this, InfoActivity.class);
+            i.putExtra("text", getString(R.string.guide_body) + "\n\n" + getString(R.string.note_body));
+            i.putExtra("title", getString(R.string.mine_design));
+            startActivity(i);
+        } else if (id == R.id.rowFont) {
             pickFont();
         } else if (id == R.id.rowGuide) {
             Ui.sheet(this, getString(R.string.home_guide_title),

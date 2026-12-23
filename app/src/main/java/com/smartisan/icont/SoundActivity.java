@@ -107,7 +107,7 @@ public class SoundActivity extends Activity {
         Ui.bars(this);
         PressFx.attach(findViewById(R.id.btnImport));
         Ui.applyFont(this, findViewById(R.id.root));
-        Ui.tabs(this, 3);
+        Ui.tabs(this, 2);
         loadBuiltins();
         render();
     }
@@ -269,9 +269,9 @@ public class SoundActivity extends Activity {
                 if (filter == FILTER_ALL) {
                     TextView h = new TextView(this);
                     h.setText(sectionTitle(it.cat));
-                    h.setTextColor(getResources().getColor(R.color.ink_3));
-                    h.setTextSize(11f);
-                    h.setPadding(dp(2), dp(6), dp(2), dp(8));
+                    h.setTextColor(getResources().getColor(R.color.ink));
+                    h.setTextSize(14f);
+                    h.setPadding(0, dp(16), 0, dp(8));
                     listBox.addView(h);
                 }
                 card = new LinearLayout(this);
@@ -320,8 +320,8 @@ public class SoundActivity extends Activity {
                 }, 380);
             }
             play.setBackgroundResource(on ? R.drawable.bg_play_on : R.drawable.bg_play_off);
-            play.setColorFilter(getResources().getColor(on ? R.color.white : R.color.ink_2));
-            name.setTextColor(getResources().getColor(on ? R.color.brick : R.color.ink));
+            play.setColorFilter(getResources().getColor(on ? R.color.brick : R.color.ink_2));
+            name.setTextColor(getResources().getColor(R.color.ink));
 
             row.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { toggle(it); }
@@ -351,8 +351,8 @@ public class SoundActivity extends Activity {
         Ui.applyFont(this, listBox);
         empty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
         empty.setText(filter == FILTER_ALL
-                ? getString(R.string.sound_empty)
-                : "这一类还没有音频\n点右上角「＋」添加自己的");
+                ? getString(R.string.sound_empty_short)
+                : "这一类还没有音频");
     }
 
     // ---------------- 试听 ----------------

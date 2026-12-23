@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 图标格：不卡片化。图标 52dp 居中，标签 11sp #3A3D42 宽 69dp 一行截断；上下各 7dp，格间距 14dp -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingTop="3dp"
-    android:paddingBottom="3dp">
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp">
 
     <ImageView
         android:id="@+id/item_icon_img"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
         android:background="@drawable/bg_icon_ph"
         android:contentDescription="@null" />
 
     <TextView
         android:id="@+id/item_icon_text"
-        android:layout_width="match_parent"
+        android:layout_width="69dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:gravity="center_horizontal"
         android:includeFontPadding="false"
         android:maxLines="1"
-        android:textColor="@color/ink_2"
+        android:textColor="@color/body"
         android:textSize="11sp" />
 </LinearLayout>

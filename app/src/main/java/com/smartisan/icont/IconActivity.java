@@ -55,7 +55,7 @@ public class IconActivity extends Activity {
     /** 网格里每格解码到的最大边长；源图 192px，144 刚好够 48dp 在 3x 屏上清晰 */
     private static final int GRID_PX = 144;
     /** 预览大图用满源图，128dp 在 3x 屏上约 384px，靠缩放显示 */
-    private static final int PREVIEW_PX = 192;
+    private static final int PREVIEW_PX = 216;   // 详情卡 72dp（按 3x 取整）
 
     private static final class Item {
         String draw;    // drawable 名，如 icon_qq
@@ -121,13 +121,16 @@ public class IconActivity extends Activity {
         setContentView(R.layout.activity_icon);
         Ui.bars(this);
         Ui.applyFont(this, findViewById(R.id.root));
-        Ui.tabs(this, 1);
+        Ui.tabs(this, 3);
 
         grid = (GridView) findViewById(R.id.gvIcons);
         search = (EditText) findViewById(R.id.etIconSearch);
         // 空状态是「图标 + 文案」的容器，不是 TextView（v2.11.1 在这里强转炸过）
         empty = findViewById(R.id.tvIconEmpty);
         count = (TextView) findViewById(R.id.tvIconCount);
+        findViewById(R.id.btnIconBack).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { finish(); }   // 从「我的」进来，关掉就回去
+        });
 
         clear = (TextView) findViewById(R.id.ivIconClear);
         clear.setOnClickListener(new View.OnClickListener() {
@@ -437,20 +440,19 @@ public class IconActivity extends Activity {
         final LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = Ui.dp(this, 22);
-        card.setPadding(pad, Ui.dp(this, 24), pad, Ui.dp(this, 22));
+        card.setPadding(Ui.dp(this, 20), Ui.dp(this, 20), Ui.dp(this, 20), Ui.dp(this, 20));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.WHITE);
-        bg.setCornerRadius(Ui.dp(this, 20));
+        bg.setColor(getResources().getColor(R.color.card));
+        bg.setCornerRadius(Ui.dp(this, 12));
         card.setBackground(bg);
         card.setClickable(true);   // 卡片自己吃掉点击，只有点空白才关
 
         final ImageView pic = new ImageView(this);
-        card.addView(pic, new LinearLayout.LayoutParams(Ui.dp(this, 128), Ui.dp(this, 128)));
+        card.addView(pic, new LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 72)));
 
         TextView name = new TextView(this);
         name.setText(it.name);
-        name.setTextSize(17f);
+        name.setTextSize(16f);
         name.setTextColor(getResources().getColor(R.color.ink));
         name.setTypeface(Typeface.DEFAULT_BOLD);
         name.setGravity(Gravity.CENTER);
@@ -462,7 +464,7 @@ public class IconActivity extends Activity {
         if (it.pkg != null) {
             TextView pkg = new TextView(this);
             pkg.setText(it.pkg);
-            pkg.setTextSize(12.5f);
+            pkg.setTextSize(12f);
             pkg.setTextColor(getResources().getColor(R.color.ink_3));
             pkg.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
@@ -470,6 +472,21 @@ public class IconActivity extends Activity {
             pp.topMargin = Ui.dp(this, 6);
             card.addView(pkg, pp);
         }
+
+        // 关闭：次按钮规格（白面 + 1px 描边，高 44dp，16sp 深灰字）
+        TextView close = new TextView(this);
+        close.setText(getString(R.string.close));
+        close.setTextSize(16f);
+        close.setTextColor(getResources().getColor(R.color.body));
+        close.setGravity(Gravity.CENTER);
+        close.setBackgroundResource(R.drawable.bg_btn_ghost);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 44));
+        clp.topMargin = Ui.dp(this, 16);
+        card.addView(close, clp);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Ui.dismissCard(dlg, root, card); }
+        });
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

@@ -1,4 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 白卡：圆角 6dp + 1px 描边；投影用布局上的 elevation 1dp。保持单 shape，铃声行高亮靠它的 outline 裁圆角 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="@color/card" />
-    <corners android:radius="16dp" />
+    <corners android:radius="6dp" />
+    <stroke android:width="1px" android:color="@color/stroke" />
 </shape>
