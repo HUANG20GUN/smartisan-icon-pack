@@ -379,14 +379,8 @@ public class MainActivity extends Activity implements View.OnClickListener {
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.hero) {
-            // 点大卡进「足迹详情」：这一天发生了什么 + 上网取历史介绍；图在详情页里点开才是预览
-            Intent i = new Intent(this, FootprintActivity.class);
-            i.putExtra("key", heroKey);
-            i.putExtra("date", heroDate);
-            i.putExtra("title", ((TextView) findViewById(R.id.heroTitle)).getText().toString());
-            i.putExtra("sub", heroSub);
-            i.putExtra("cat", heroCat);
-            startActivity(i);
+            // 点大卡进「足迹」榜单：全部足迹按离今天最近排成一列，点某一行再看详情与全屏
+            startActivity(new Intent(this, FootprintsActivity.class));
         } else if (id == R.id.btnShuffle) {
             if (rows.isEmpty()) return;
             Random rnd = new Random();

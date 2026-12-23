@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,13 +12,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.io.InputStream;
-import java.net.URLEncoder;
 
 /**
- * 足迹详情：图 + 这一天发生了什么 + 上网取回的历史介绍。
- *
- * 正文来源与降级顺序在 {@link Wiki} 里：维基摘要 → 维基搜索 → 必应 RSS。
- * 取不到就明确说没取到，并留「在浏览器里看」的出口，绝不编内容。
+ * 足迹详情：这一天的壁纸 + 日期 + 这件史事。
+ * 不联网，只展示本地素材；点图进全屏预览。
  */
 public class FootprintActivity extends Activity implements View.OnClickListener {
 
@@ -29,12 +25,6 @@ public class FootprintActivity extends Activity implements View.OnClickListener 
     private String sub = "";
     private int cat = -1;
 
-    private TextView body;
-    private TextView source;
-    private TextView btnBrowser;
-    private String sourceUrl = "";
-    /** 正文没取到：主按钮改成「在浏览器里看百科」 */
-    private boolean baike = false;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
@@ -52,10 +42,6 @@ public class FootprintActivity extends Activity implements View.OnClickListener 
         sub = i.getStringExtra("sub") == null ? "" : i.getStringExtra("sub");
         cat = i.getIntExtra("cat", -1);
 
-        body = (TextView) findViewById(R.id.fpBody);
-        source = (TextView) findViewById(R.id.fpSource);
-        btnBrowser = (TextView) findViewById(R.id.btnBrowser);
-
         ((TextView) findViewById(R.id.fpKicker)).setText("足迹 · " + prettyDate(date));
         ((TextView) findViewById(R.id.fpTitle)).setText(title);
         ((TextView) findViewById(R.id.fpSub)).setText(sub);
@@ -65,50 +51,9 @@ public class FootprintActivity extends Activity implements View.OnClickListener 
         img.setOnClickListener(this);
         findViewById(R.id.fpImageBox).setOnClickListener(this);
         findViewById(R.id.btnBack).setOnClickListener(this);
-        findViewById(R.id.btnRetry).setOnClickListener(this);
-        btnBrowser.setOnClickListener(this);
-        source.setOnClickListener(this);
-
-        fetch();
     }
 
-    private void fetch() {
-        body.setText(R.string.fp_loading);
-        source.setVisibility(View.GONE);
-        sourceUrl = "";
-        btnBrowser.setText(R.string.fp_open_web);
-        baike = false;
-        Wiki.load(title, new Wiki.Cb() {
-            @Override
-            public void ok(final String text, final String src, final String url) {
-                ui.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        body.setText(text);
-                        sourceUrl = url == null ? "" : url;
-                        source.setText(getString(R.string.fp_source_prefix) + src
-                                + (sourceUrl.isEmpty() ? "" : getString(R.string.fp_view_origin)));
-                        source.setVisibility(View.VISIBLE);
-                    }
-                });
-            }
-
-            @Override
-            public void fail() {
-                ui.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        body.setText(R.string.fp_fail);
-                        source.setVisibility(View.GONE);
-                        baike = true;
-                        btnBrowser.setText(R.string.fp_open_baike);
-                    }
-                });
-            }
-        });
-    }
-
-    /** 2026-12-23 → 1989 年 12 月 17 日（与首页同一写法） */
+    /** 1989-12-17 → 1989 年 12 月 17 日（与首页同一写法） */
     private static String prettyDate(String d) {
         try {
             String[] p = d.split("-");
@@ -172,30 +117,11 @@ public class FootprintActivity extends Activity implements View.OnClickListener 
         startActivity(i);
     }
 
-    private void openBrowser(String url) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        } catch (Exception ignored) {
-        }
-    }
-
     @Override
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.btnBack) {
             finish();
-        } else if (id == R.id.btnRetry) {
-            fetch();
-        } else if (id == R.id.btnBrowser) {
-            if (!sourceUrl.isEmpty()) {
-                openBrowser(sourceUrl);
-            } else if (baike) {
-                openBrowser("https://baike.baidu.com/item/" + URLEncoder.encode(Wiki.clean(title)));
-            } else {
-                openBrowser("https://www.baidu.com/s?wd=" + URLEncoder.encode(Wiki.clean(title)));
-            }
-        } else if (id == R.id.fpSource) {
-            if (!sourceUrl.isEmpty()) openBrowser(sourceUrl);
         } else if (id == R.id.fpImage || id == R.id.fpImageBox) {
             openPreview();
         }

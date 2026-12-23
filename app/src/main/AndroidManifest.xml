@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.smartisan.icont"
-    android:versionCode="63"
-    android:versionName="2.11.4">
+    android:versionCode="64"
+    android:versionName="2.11.5">
 
     <queries>
         <intent>
@@ -64,6 +64,13 @@
             android:name=".InfoActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
+            android:theme="@style/Theme.SmartisanT" />
+
+        <activity
+            android:name=".FootprintsActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.SmartisanT" />
 
         <activity
