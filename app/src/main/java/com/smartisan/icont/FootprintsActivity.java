@@ -253,8 +253,9 @@ public class FootprintsActivity extends Activity implements View.OnClickListener
             @Override public void run() {
                 Bitmap bmp = null;
                 try {
+                    // 按封面宽度采样：540×974 这种半尺寸图对本行太大，缩一半刚好清楚
                     bmp = Thumbs.decode(Thumbs.readAll(
-                            getAssets().open("wallpapers/" + key)), Math.max(w, h));
+                            getAssets().open("wallpapers/" + key)), w);
                 } catch (Exception ignored) {
                 }
                 if (bmp == null) return;
