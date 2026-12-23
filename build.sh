@@ -12,7 +12,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$APP_DIR"
 
-OUT="细红线_v2.11.3.apk"
+OUT="细红线_v2.11.4.apk"
 KS="keystore/smartisan.jks"          # 永久保存，切勿删除，否则签名变更后无法覆盖安装
 KS_PASS="smartisan2026"
 
@@ -28,7 +28,7 @@ echo "[2/7] 链接资源 + 生成 R.java…"
   --manifest app/src/main/AndroidManifest.xml \
   --java build/gen \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 62 --version-name 2.11.3 \
+  --version-code 63 --version-name 2.11.4 \
   build/res.zip
 
 echo "[3/7] 编译 Java…"
