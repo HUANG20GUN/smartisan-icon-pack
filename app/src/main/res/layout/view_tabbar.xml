@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 底部导航（四项：首页 / 壁纸 / 铃声 / 我的）
-     总高 68dp = 顶线 1px + 顶内边距 6dp + 圆 38dp + 间距 2dp + 文字 10sp + 底内边距 8dp。
+     总高 62dp = 顶线 1px + 顶内边距 6dp + 圆 32dp + 间距 2dp + 文字 10sp + 底内边距 8dp。
+     圆 32dp、圆内图标 17dp（padding 7.5dp），按参考图实测换算：38 × 80.5 / 95.5 ≈ 32。
      面色 #F2F3F8，顶部 1px 分隔线 #DFE2E8。四格等分，首末圆心距屏边约 51dp，不会被屏幕圆角切到；
      父容器 clipChildren / clipToPadding 都关掉，圆按钮的 elevation 投影不会被裁。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="68dp"
+    android:layout_height="62dp"
     android:background="@color/bar"
     android:clipChildren="false"
     android:clipToPadding="false"
@@ -35,12 +36,12 @@
 
             <ImageView
                 android:id="@+id/tabIcon0"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
                 android:elevation="2dp"
-                android:padding="9dp"
+                android:padding="7.5dp"
                 android:src="@drawable/ic_tab_home"
                 android:tint="#8A8F99" />
 
@@ -66,12 +67,12 @@
 
             <ImageView
                 android:id="@+id/tabIcon1"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
                 android:elevation="2dp"
-                android:padding="9dp"
+                android:padding="7.5dp"
                 android:src="@drawable/ic_tab_wall"
                 android:tint="#8A8F99" />
 
@@ -97,12 +98,12 @@
 
             <ImageView
                 android:id="@+id/tabIcon2"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
                 android:elevation="2dp"
-                android:padding="9dp"
+                android:padding="7.5dp"
                 android:src="@drawable/ic_tab_sound"
                 android:tint="#8A8F99" />
 
@@ -128,12 +129,12 @@
 
             <ImageView
                 android:id="@+id/tabIcon3"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/bg_tab_off"
                 android:contentDescription="@null"
                 android:elevation="2dp"
-                android:padding="9dp"
+                android:padding="7.5dp"
                 android:src="@drawable/ic_tab_me"
                 android:tint="#8A8F99" />
 
