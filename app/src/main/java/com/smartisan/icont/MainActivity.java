@@ -1,16 +1,12 @@
 package com.smartisan.icont;
 
 import android.app.Activity;
-import android.appwidget.AppWidgetManager;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -27,30 +23,22 @@ import java.util.Random;
 
 /**
  * 首页：照一卒听库「榜单」的版式，把全部「足迹」壁纸排成一列。
- * 封面在左、标题与日期在右，橙色一行写清这张离今天多久；点某一行看这一条的详情与全屏。
+ * 封面在左、标题与日期在右，橙色一行写清这张离今天多久；整体按日期离今天由近到远排。
+ * 不设分类，右上角只留随机。
  * 图标包本体是安装包里的静态资源（appfilter + drawable），由桌面启动器读取，App 里不提供点选换图标；
  * 启用方法放在「我的」页。
  */
 public class MainActivity extends Activity implements View.OnClickListener {
 
     private static final String INDEX = "wallpapers/index.txt";
-    /** 分类项：0 最近（前后 45 天）/ 1 今日 / 2 全部 */
-    private static final String[] TABS = {"最近", "今日", "全部"};
 
-    /** {文件名, 日期, 标题, 离今天多少天} */
+    /** {文件名, 日期, 标题, 离今天多少天, 排位用的距离} */
     private final List<String[]> all = new ArrayList<String[]>();
-    private final List<String[]> shown = new ArrayList<String[]>();
 
     private ListView list;
     private FpAdapter adapter;
-    private LinearLayout tabRow;
-    private View searchBox;
-    private EditText etSearch;
-    private TextView ivClear;
     private TextView empty;
 
-    private int tab = 0;
-    private String query = "";
     private int month = 1;
     private int day = 1;
 
@@ -72,10 +60,6 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
         list = (ListView) findViewById(R.id.homeList);
         empty = (TextView) findViewById(R.id.homeEmpty);
-        tabRow = (LinearLayout) findViewById(R.id.homeTabRow);
-        searchBox = findViewById(R.id.homeSearchBox);
-        etSearch = (EditText) findViewById(R.id.etHomeSearch);
-        ivClear = (TextView) findViewById(R.id.ivHomeClear);
 
         loadIndex();
         adapter = new FpAdapter();
@@ -85,29 +69,18 @@ public class MainActivity extends Activity implements View.OnClickListener {
         list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
             @Override public void onItemClick(android.widget.AdapterView<?> parent, View view, int pos, long id) {
                 int i = pos - list.getHeaderViewsCount();
-                if (i < 0 || i >= shown.size()) return;
-                openDetail(shown.get(i));
+                if (i < 0 || i >= all.size()) return;
+                openDetail(all.get(i));
             }
         });
 
         findViewById(R.id.btnShuffle).setOnClickListener(this);
-        findViewById(R.id.btnHomeSearch).setOnClickListener(this);
-        ivClear.setOnClickListener(this);
         PressFx.attach(findViewById(R.id.btnShuffle));
-        etSearch.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
 
-            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
-
-            @Override public void afterTextChanged(Editable s) {
-                query = s.toString().trim();
-                ivClear.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
-                applyFilter();
-            }
-        });
-
-        buildTabs();
-        applyFilter();
+        empty.setText(R.string.fp_list_empty);
+        boolean none = all.isEmpty();
+        empty.setVisibility(none ? View.VISIBLE : View.GONE);
+        list.setVisibility(none ? View.GONE : View.VISIBLE);
 
         // 列表整体淡入，别让首帧跳一下
         list.setAlpha(0f);
@@ -120,7 +93,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
         }, 900);
     }
 
-    /** 读壁纸索引，只留日期能解析的；顺带算好离今天多少天 */
+    /** 读壁纸索引，只留日期能解析的；顺带算好离今天多少天，并按日期由近到远排好 */
     private void loadIndex() {
         BufferedReader r = null;
         try {
@@ -135,18 +108,23 @@ public class MainActivity extends Activity implements View.OnClickListener {
                 if (key.isEmpty() || title.isEmpty()) continue;
                 int age = TodayFootprint.age(date, month, day);
                 if (age < 0) continue;
-                all.add(new String[]{key, date, title, String.valueOf(age)});
+                // 距离：今天前后都算「离得近」，一年里最远的是 182 天
+                int far = Math.min(age, 365 - age);
+                all.add(new String[]{key, date, title, String.valueOf(age), String.valueOf(far)});
             }
         } catch (Exception ignored) {
         } finally {
             if (r != null) try { r.close(); } catch (Exception ignored) { }
         }
-        // 离今天最近的排最前，日期一样的按标题
+        // 由近到远：距离小的在前；一样近的，已经过去的排在后面的那天之前
         Collections.sort(all, new Comparator<String[]>() {
             @Override public int compare(String[] a, String[] b) {
-                int x = Integer.parseInt(a[3]);
-                int y = Integer.parseInt(b[3]);
+                int x = Integer.parseInt(a[4]);
+                int y = Integer.parseInt(b[4]);
                 if (x != y) return x < y ? -1 : 1;
+                int ax = Integer.parseInt(a[3]);
+                int bx = Integer.parseInt(b[3]);
+                if (ax != bx) return ax < bx ? -1 : 1;
                 return a[2].compareTo(b[2]);
             }
         });
@@ -184,60 +162,19 @@ public class MainActivity extends Activity implements View.OnClickListener {
         return v;
     }
 
-    private void buildTabs() {
-        tabRow.removeAllViews();
-        for (int i = 0; i < TABS.length; i++) {
-            final int idx = i;
-            TextView tv = Ui.chip(this, TABS[i]);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 32));
-            tv.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    if (tab == idx) return;
-                    tab = idx;
-                    for (int k = 0; k < tabRow.getChildCount(); k++) {
-                        Ui.chipStyle((TextView) tabRow.getChildAt(k), k == tab);
-                    }
-                    applyFilter();
-                }
-            });
-            tabRow.addView(tv, lp);
-        }
-        for (int k = 0; k < tabRow.getChildCount(); k++) {
-            Ui.chipStyle((TextView) tabRow.getChildAt(k), k == tab);
-        }
-    }
-
-    private void applyFilter() {
-        shown.clear();
-        for (String[] row : all) {
-            int age = Integer.parseInt(row[3]);
-            int ahead = TodayFootprint.ahead(row[1], month, day);
-            if (tab == 1 && age != 0) continue;
-            if (tab == 0 && age > 45 && (ahead <= 0 || ahead > 45)) continue;
-            if (!query.isEmpty() && !row[2].contains(query) && !row[1].contains(query)) continue;
-            shown.add(row);
-        }
-        adapter.notifyDataSetChanged();
-        boolean none = shown.isEmpty();
-        empty.setText(query.isEmpty() ? R.string.fp_list_empty : R.string.fp_list_none);
-        empty.setVisibility(none ? View.VISIBLE : View.GONE);
-        list.setVisibility(none ? View.GONE : View.VISIBLE);
-    }
-
     /** 封面 + 标题 / 日期 / 橙色相对时间 */
     private final class FpAdapter extends BaseAdapter {
 
-        @Override public int getCount() { return shown.size(); }
+        @Override public int getCount() { return all.size(); }
 
-        @Override public Object getItem(int p) { return shown.get(p); }
+        @Override public Object getItem(int p) { return all.get(p); }
 
         @Override public long getItemId(int p) { return p; }
 
         @Override public View getView(int p, View convert, ViewGroup parent) {
             View v = convert;
             if (v == null) v = getLayoutInflater().inflate(R.layout.item_footprint, parent, false);
-            String[] row = shown.get(p);
+            String[] row = all.get(p);
             String key = row[0];
 
             TextView title = (TextView) v.findViewById(R.id.itemTitle);
@@ -345,30 +282,6 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
     @Override
     public void onClick(View v) {
-        int id = v.getId();
-        if (id == R.id.btnShuffle) {
-            openShuffle();
-        } else if (id == R.id.btnHomeSearch) {
-            boolean open = searchBox.getVisibility() != View.VISIBLE;
-            searchBox.setVisibility(open ? View.VISIBLE : View.GONE);
-            if (open) {
-                etSearch.requestFocus();
-            } else {
-                etSearch.setText("");
-                hideKeyboard();
-            }
-        } else if (id == R.id.ivHomeClear) {
-            etSearch.setText("");
-        }
-    }
-
-    private void hideKeyboard() {
-        try {
-            android.view.inputmethod.InputMethodManager im =
-                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-            if (im != null) im.hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
-            etSearch.clearFocus();
-        } catch (Exception ignored) {
-        }
+        if (v.getId() == R.id.btnShuffle) openShuffle();
     }
 }

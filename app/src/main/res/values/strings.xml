@@ -191,9 +191,6 @@
     <string name="footprint_auto_value_off">关</string>
     <string name="widget_desc">今日足迹</string>
     <string name="fp_title">足迹</string>
-    <string name="fp_search">搜索</string>
-    <string name="fp_search_hint">搜标题或日期，如 辛普森 / 12-17</string>
     <string name="fp_list_empty">还没有可用的足迹</string>
-    <string name="fp_list_none">没有匹配的足迹</string>
     <string name="fp_hint_open">点图片可全屏查看</string>
 </resources>
