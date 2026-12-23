@@ -40,6 +40,7 @@ public class MainActivity extends Activity implements View.OnClickListener {
     private Bitmap heroBmp;      // 大图本身（按屏宽解码），放大进预览时用
     private String heroKey = "";
     private String heroDate = "";
+    private String heroSub = "";
     private int heroCat = -1;
     private int thumbPx;
     private WallpaperPreviewActivity.RectProvider rectProvider;
@@ -170,9 +171,10 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
         ((TextView) findViewById(R.id.heroKicker)).setText("足迹 · " + when);
         ((TextView) findViewById(R.id.heroTitle)).setText(row[2]);
-        ((TextView) findViewById(R.id.heroSub)).setText(age == 0
+        heroSub = age == 0
                 ? (year > 0 ? Math.max(0, now.get(Calendar.YEAR) - year) + " 年前的今天" : "历史上的今天")
-                : "离今天最近的一张 · " + age + " 天前");
+                : "离今天最近的一张 · " + age + " 天前";
+        ((TextView) findViewById(R.id.heroSub)).setText(heroSub);
 
         final String asset = "wallpapers/" + heroKey;
         // 先用它自己的微型图顶着（模糊），避免一进来是一块灰
@@ -377,8 +379,14 @@ public class MainActivity extends Activity implements View.OnClickListener {
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.hero) {
-            openPreview(heroKey, ((TextView) findViewById(R.id.heroTitle)).getText().toString(),
-                    heroDate, heroCat, findViewById(R.id.heroClip));
+            // 点大卡进「足迹详情」：这一天发生了什么 + 上网取历史介绍；图在详情页里点开才是预览
+            Intent i = new Intent(this, FootprintActivity.class);
+            i.putExtra("key", heroKey);
+            i.putExtra("date", heroDate);
+            i.putExtra("title", ((TextView) findViewById(R.id.heroTitle)).getText().toString());
+            i.putExtra("sub", heroSub);
+            i.putExtra("cat", heroCat);
+            startActivity(i);
         } else if (id == R.id.btnShuffle) {
             if (rows.isEmpty()) return;
             Random rnd = new Random();

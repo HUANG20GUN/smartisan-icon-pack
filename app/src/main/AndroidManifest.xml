@@ -67,6 +67,12 @@
             android:theme="@style/Theme.SmartisanT" />
 
         <activity
+            android:name=".FootprintActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:theme="@style/Theme.SmartisanT" />
+
+        <activity
             android:name=".MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="true">
