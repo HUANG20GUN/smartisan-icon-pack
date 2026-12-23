@@ -63,25 +63,19 @@ public class MainActivity extends Activity implements View.OnClickListener {
         App.mark(this, "底部导航");
         thumbPx = Ui.dp(this, 150);
 
-        // 大卡按 4:5 竖版：等这层量到真实宽度再定高度，换任何屏宽都是精确 4:5
+        // 大卡左图右文：左边竖图按足迹图原比例（1080×1948 ≈ 1:1.80）完整显示，
+        // 高度定死在布局里（360dp），宽度按比例算，换任何屏宽都不会把图裁掉
         findViewById(R.id.heroClip).post(new Runnable() {
             @Override public void run() {
                 View clip = findViewById(R.id.heroClip);
                 if (clip == null) return;
-                int w = clip.getWidth();
-                if (w <= 0) return;
-                int h = Math.round(w * 1.25f);          // 宽:高 = 4:5
+                int h = clip.getHeight();
+                if (h <= 0) h = Ui.dp(MainActivity.this, 360);   // 首帧还没量到就用布局里的 360dp
+                int w = Math.round(h * 0.554f);         // 1080 / 1948
                 android.view.ViewGroup.LayoutParams lp = clip.getLayoutParams();
-                if (lp.height != h) {
-                    lp.height = h;
+                if (lp.width != w) {
+                    lp.width = w;
                     clip.setLayoutParams(lp);
-                }
-                // 图按 4:5 宽度铺满、居中裁切：足迹图主体多在下半部，贴顶裁会把人裁掉（辛普森）
-                View img = findViewById(R.id.heroImage);
-                android.view.ViewGroup.LayoutParams ip = img.getLayoutParams();
-                if (ip.height != h) {
-                    ip.height = h;
-                    img.setLayoutParams(ip);
                 }
             }
         });

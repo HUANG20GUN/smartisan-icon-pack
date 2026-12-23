@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 首页大卡「随机」圆钮：现在落在白卡上，白底看不见，改成浅灰面 + 1px 描边 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/tab_off" />
+    <stroke android:width="1px" android:color="@color/stroke" />
+</shape>
