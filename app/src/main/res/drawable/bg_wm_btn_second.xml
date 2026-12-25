@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 预览页次按钮：白面 + 1px 描边，圆角 6dp（高 44dp 由布局给）；只在预览页三个按钮上用，不动其它页的 bg_btn_ghost -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#F1F3F7" />
+            <corners android:radius="6dp" />
+            <stroke android:width="1px" android:color="@color/stroke" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/card" />
+            <corners android:radius="6dp" />
+            <stroke android:width="1px" android:color="@color/stroke" />
+        </shape>
+    </item>
+</selector>

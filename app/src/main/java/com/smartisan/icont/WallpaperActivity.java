@@ -396,7 +396,7 @@ public class WallpaperActivity extends Activity {
         Integer pos = onlinePos.get(bucketKey(source));
         grid.setSelection(pos != null ? pos : 0);
         if (cached == null || cached.isEmpty()) {
-            setHint("正在加载「" + onlineLabel(source) + "」…");
+            setLoadingHint();
             loadOnlinePage();
         } else {
             updateOnlineHint(cached.size());
@@ -412,28 +412,32 @@ public class WallpaperActivity extends Activity {
         hint.setVisibility(View.GONE);
     }
 
-    /** 空结果：一行文案配一个简笔图标，别只留一句灰字 */
-    private void setEmptyHint(String text) {
+    /** 空 / 加载中 / 失败三态共用一套规格：14sp #8A8F99，居中偏上，不配插图（整块可点，失败时点了重试） */
+    private void showState(String text) {
         if (emptyIcon != null) emptyIcon.setVisibility(View.GONE);
         status.setVisibility(View.GONE);
         hint.setText(text);
-        hint.setTextColor(getResources().getColor(R.color.ink_3));
+        hint.setTextColor(getResources().getColor(R.color.ink_2));
         hint.setVisibility(View.VISIBLE);
     }
 
-    /** 失败时的入口：文字转砖橙，明确告诉用户这一行能点 */
+    private void setLoadingHint() {
+        showState(getString(R.string.wm_state_loading));
+    }
+
+    private void setEmptyHint(String text) {
+        showState(text);
+    }
+
     private void setRetryHint(String text) {
-        status.setVisibility(View.GONE);
-        hint.setText(text);
-        hint.setTextColor(getResources().getColor(R.color.brick));
-        hint.setVisibility(View.VISIBLE);
+        showState(text);
     }
 
     private void updateOnlineHint(int n) {
         String label = onlineCat == null ? "全部图源" : onlineLabel(onlineCat);
         if (n == 0) {
             // 接口通了但一张都没有：说清楚是空的，别写成「已加载 0 张，下滑继续加载」
-            setEmptyHint(label + " · 这里暂时没有可用的图，换个图源看看");
+            setEmptyHint(getString(R.string.wm_state_none));
             return;
         }
         setHint(label + " · 已加载 " + n + " 张，下滑继续加载");
@@ -459,7 +463,7 @@ public class WallpaperActivity extends Activity {
             Integer pos = onlinePos.get(bucketKey(onlineCat));
             grid.setSelection(pos != null ? pos : 0);
             if (cached == null || cached.isEmpty()) {
-                setHint("正在加载在线壁纸…");
+                setLoadingHint();
                 loadOnlinePage();
             } else {
                 updateOnlineHint(cached.size());
@@ -604,7 +608,7 @@ public class WallpaperActivity extends Activity {
                         loadingBucket.remove(bucket);
                         if (result == null) {
                             if (online && bucket.equals(bucketKey(onlineCat))) {
-                                setRetryHint("连不上壁纸服务器，点这里重试");
+                                setRetryHint(getString(R.string.wm_state_fail));
                             }
                             return;
                         }

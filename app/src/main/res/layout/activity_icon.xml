@@ -140,22 +140,32 @@
             android:textSize="12sp"
             android:visibility="gone" />
 
-        <!-- 空状态：居中一行 14sp #9AA0AA。代码按 View 取，内部结构随意，但不要强转 TextView -->
+        <!-- 搜索无结果：14sp #8A8F99，垂直居中偏上（距顶约 40%），不加插图。代码按 View 取，不要强转 TextView -->
         <LinearLayout
             android:id="@+id/tvIconEmpty"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:orientation="vertical"
             android:visibility="gone">
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="4" />
+
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center"
                 android:includeFontPadding="false"
                 android:text="@string/icon_empty"
-                android:textColor="@color/ink_3"
+                android:textColor="@color/ink_2"
                 android:textSize="14sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="6" />
         </LinearLayout>
     </FrameLayout>
 

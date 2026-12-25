@@ -144,19 +144,6 @@
             android:contentDescription="@null"
             android:visibility="gone" />
 
-        <!-- 空结果 / 在线加载状态：14sp #9AA0AA 一行字 -->
-        <!-- 空结果 / 加载失败：居中一行 14sp，可点重试 -->
-        <TextView
-            android:id="@+id/wmHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:textColor="@color/ink_3"
-            android:textSize="14sp"
-            android:visibility="gone" />
 
         <!-- 三列：左右 14dp，列距 10dp，格宽按 (屏宽-28-20)/3 等比 -->
         <GridView
@@ -175,6 +162,35 @@
             android:scrollbars="none"
             android:stretchMode="columnWidth"
             android:verticalSpacing="14dp" />
+
+        <!-- 空 / 加载中 / 加载失败三态共用这一个位置：14sp #8A8F99，垂直居中偏上（距顶约 40%），
+             不加插图不加表情；整块可点，失败时点一下重试。容器本身不拦触摸，Grid 照常滑动 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="4" />
+
+            <TextView
+                android:id="@+id/wmHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="@color/ink_2"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="6" />
+        </LinearLayout>
     </FrameLayout>
 
     <include

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 预览页主按钮：橙底白字，圆角 6dp，按下深一档（#D96F3C）；只在预览页「同时设置」上用 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#D96F3C" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/brick" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+</selector>

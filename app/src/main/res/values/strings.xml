@@ -54,6 +54,10 @@
     <string name="wm_tab_local">本地</string>
     <string name="wm_tab_online">在线</string>
     <string name="wm_loading">正在加载…</string>
+    <string name="wm_state_loading">加载中…</string>
+    <string name="wm_state_fail">加载失败，点这里重试</string>
+    <string name="wm_state_none">没找到，换个图源试试</string>
+    <string name="design_body">细红线，致敬锤子科技与且听的设计语言。浅灰底、白卡片、橙色只做点睛，克制、细致、不打扰。图标、壁纸、铃声，都是那个时代留下的好东西，收在这里，慢慢用。</string>
     <string name="wm_set_desktop">设为桌面</string>
     <string name="wm_set_lock">设为锁屏</string>
     <string name="wm_set_both">同时设置</string>
@@ -138,7 +142,7 @@
     <string name="tab_icon">图标</string>
     <string name="icon_title">图标</string>
     <string name="icon_search_hint">搜索应用名或包名</string>
-    <string name="icon_empty">没有匹配的图标</string>
+    <string name="icon_empty">没找到，换个词试试</string>
     <string name="icon_total">共 %1$d 枚</string>
 
     <!-- 检查更新 -->

@@ -135,9 +135,9 @@ public class MineActivity extends Activity implements View.OnClickListener {
         if (id == R.id.rowIcons) {
             startActivity(new Intent(this, IconActivity.class));
         } else if (id == R.id.rowDesign) {
-            // 设计说明：进说明页；正文先复用现有「图标包怎么用 + 注意事项」两段文案
+            // 设计说明：进说明页，用真正的设计文案；「图标包怎么用」仍走下一行的 rowGuide
             Intent i = new Intent(this, InfoActivity.class);
-            i.putExtra("text", getString(R.string.guide_body) + "\n\n" + getString(R.string.note_body));
+            i.putExtra("text", getString(R.string.design_body));
             i.putExtra("title", getString(R.string.mine_design));
             startActivity(i);
         } else if (id == R.id.rowFont) {

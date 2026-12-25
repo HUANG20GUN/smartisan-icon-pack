@@ -22,7 +22,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.AbsListView;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AbsListView;
 import android.widget.EditText;
@@ -159,7 +158,12 @@ public class IconActivity extends Activity {
 
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
-            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { filter(s.toString()); }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
+                // 清空按钮跟着输入框走：清单还在后台读的时候 filter 会提前返回，
+                // 光靠 filter 里那行会把 ✕ 一直藏着，输入了字也清不掉
+                clear.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+                filter(s.toString());
+            }
             @Override public void afterTextChanged(Editable s) { }
         });
 
