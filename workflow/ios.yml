@@ -1,0 +1,86 @@
+name: iOS Unsigned IPA
+
+# 云端没有 macOS/Xcode，iOS 包在这个工作流里打：
+# xcodebuild 关签名编译 → 把 .app 塞进 Payload 压成未签名的「细红线.ipa」→ 上传 artifact。
+# 只在 ios/** 或本文件变更时触发，不动安卓的发布流程。
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain and asset sizes
+        run: |
+          xcodebuild -version
+          xcode-select -p
+          du -sh app/src/main/res/drawable-xxhdpi app/src/main/assets/wallpapers app/src/main/assets/sounds
+          du -sh ios
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: |
+          xcodegen --version
+          xcodegen generate
+          ls -la RiXian.xcodeproj
+          xcodebuild -list -project RiXian.xcodeproj
+
+      - name: Assert shared scheme exists
+        run: |
+          set -euo pipefail
+          find ios/RiXian.xcodeproj -name "*.xcscheme" -print
+          test -f ios/RiXian.xcodeproj/xcshareddata/xcschemes/RiXian.xcscheme \
+            || { echo "缺少共享 scheme，构建会找不到 -scheme RiXian"; exit 1; }
+
+      - name: Build (code signing disabled)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/RiXian.xcodeproj \
+            -scheme RiXian \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee ios-build.log
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "app bundle: $APP"
+          du -sh "$APP"
+          rm -rf Payload && mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry 细红线.ipa Payload
+          ls -l 细红线.ipa
+          shasum -a 256 细红线.ipa
+          unzip -l 细红线.ipa | tail -5
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-log
+          path: ios-build.log
+          if-no-files-found: ignore
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: 细红线-unsigned-ipa
+          path: 细红线.ipa
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,59 @@
+# XcodeGen 工程描述：在 ios/ 目录执行 `xcodegen generate` 生成 RiXian.xcodeproj
+# 为什么用 XcodeGen：这台云主机没有 macOS/Xcode，手写 project.pbxproj 极易出错；
+# XcodeGen 只是本机/CI 生成工程文件的工具，App 本身零第三方依赖。
+name: RiXian
+options:
+  minimumXcodeGenVersion: "2.32.0"
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+targets:
+  RiXian:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    # 让 XcodeGen 生成共享 scheme，CI 里才能 xcodebuild -scheme RiXian
+    scheme:
+      gatherCoverageData: false
+      testTargets: []
+    sources:
+      - path: RiXian/App
+      - path: RiXian/Core
+      - path: RiXian/Features
+      - path: RiXian/Resources
+      - path: RiXian/Assets.xcassets
+      # 素材不复制第二份，直接引用仓库里安卓版现有的三个目录（蓝色文件夹引用，整目录进 bundle）：
+      # bundle 里对应 drawable-xxhdpi/（2171 枚图标）、wallpapers/（120 张）、sounds/（43 首）
+      - path: ../app/src/main/res/drawable-xxhdpi
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/assets/wallpapers
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/assets/sounds
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        # 换 Bundle ID 只改这一行（用户签名时可以改）
+        PRODUCT_BUNDLE_IDENTIFIER: com.smartisan.icont.ios
+        PRODUCT_NAME: RiXian
+        INFOPLIST_FILE: RiXian/Info.plist
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        # 出未签名产物：CI 里不需要证书
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
